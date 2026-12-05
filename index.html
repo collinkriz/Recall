@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Memo</title>
+<meta name="theme-color" content="#3B2416">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Memo">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F3E3C0; --paper:#FBF1DC; --brown:#3B2416; --brown2:#4B2E1C; --ink:#2A190F;
+  --mustard:#E8A93B; --orange:#E2702A; --rust:#B6461F; --avocado:#7A8B3A; --muted:#8A6A52;
+  --line:rgba(59,36,22,.15);
+  --safe-b:env(safe-area-inset-bottom); --safe-t:env(safe-area-inset-top);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;font-size:16px}
+body{min-height:100dvh;padding-bottom:calc(84px + var(--safe-b))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--ink)}
+.mono{font-family:"DM Mono",ui-monospace,monospace}
+
+header{position:sticky;top:0;z-index:5;background:var(--brown);color:var(--cream);padding:calc(10px + var(--safe-t)) 18px 0}
+.brand{display:flex;align-items:baseline;justify-content:space-between}
+.logo{font-family:Shrikhand,serif;font-size:34px;line-height:1;color:var(--mustard);letter-spacing:.5px}
+.side{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.7}
+.stripes{height:18px;margin:10px -18px 0;background:linear-gradient(var(--mustard) 0 33%,var(--orange) 33% 66%,var(--rust) 66%)}
+
+main{padding:18px;max-width:640px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+
+/* ---------- Record ---------- */
+.deck{background:var(--brown);border-radius:26px;padding:18px;box-shadow:0 6px 0 var(--ink)}
+.cassette{background:var(--brown2);border-radius:16px;padding:14px;position:relative}
+.label{background:var(--paper);border-radius:8px;overflow:hidden}
+.label .top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 6px}
+.label .top b{font-family:Shrikhand,serif;font-weight:400;font-size:20px;color:var(--brown)}
+.label .counter{font-family:"DM Mono",monospace;font-size:13px;color:var(--rust)}
+.window{margin:4px 18px 10px;height:62px;border-radius:31px;background:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.reel{width:46px;height:46px;border-radius:50%;background:var(--cream);display:grid;place-items:center}
+.reel svg{width:36px;height:36px}
+.recording .reel{animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tape{flex:1;height:22px;margin:0 10px;border-radius:4px;background:#7A4A2A}
+.lstripes{height:30px;background:linear-gradient(var(--mustard) 0 33%,var(--orange) 33% 66%,var(--rust) 66%)}
+
+.recbtn{display:block;margin:20px auto 4px;width:118px;height:118px;border-radius:50%;background:var(--rust);box-shadow:0 7px 0 #7c2c10, inset 0 -6px 0 rgba(0,0,0,.15);color:var(--paper);font-family:"DM Mono",monospace;font-weight:500;letter-spacing:2px;font-size:15px;transition:transform .08s, box-shadow .08s}
+.recbtn:active{transform:translateY(5px);box-shadow:0 2px 0 #7c2c10}
+.recbtn .dot{display:block;width:26px;height:26px;border-radius:50%;background:var(--paper);margin:0 auto 8px}
+.recording .recbtn{background:var(--orange);animation:pulse 1.2s ease-in-out infinite}
+.recording .recbtn .dot{border-radius:5px}
+@keyframes pulse{50%{box-shadow:0 7px 0 #7c2c10,0 0 0 14px rgba(226,112,42,.25)}}
+.hint{text-align:center;color:var(--cream);opacity:.75;font-size:13px;margin:8px 0 0}
+
+.compose{margin-top:16px;background:var(--paper);border:2px solid var(--brown);border-radius:16px;padding:12px}
+.compose textarea{width:100%;border:0;background:transparent;resize:none;min-height:70px;outline:none;font-size:17px;line-height:1.4}
+.compose .row{display:flex;gap:8px;justify-content:flex-end}
+.btn{padding:10px 16px;border-radius:999px;background:var(--brown);color:var(--cream);font-weight:700;font-size:15px}
+.btn.ghost{background:transparent;color:var(--brown);border:2px solid var(--brown)}
+.btn.orange{background:var(--orange);color:var(--paper)}
+.btn:disabled{opacity:.4}
+
+h2{font-family:"DM Mono",monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:26px 0 10px;font-weight:500}
+
+/* ---------- Cards ---------- */
+.card{background:var(--paper);border-radius:14px;padding:12px 14px;margin-bottom:10px;border-left:6px solid var(--orange);box-shadow:0 2px 0 var(--line);cursor:pointer}
+.card .t{font-weight:700;font-size:15px;margin-bottom:3px}
+.card .x{font-size:15px;line-height:1.4;color:#4a3324}
+.card.done .x,.card.done .t{text-decoration:line-through;opacity:.55}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.chip{font-family:"DM Mono",monospace;font-size:11px;padding:3px 8px;border-radius:999px;background:var(--cream);color:var(--brown)}
+.chip.topic{background:var(--brown);color:var(--cream)}
+.chip.when{background:var(--mustard)}
+.chip.pending{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.when-date{margin-left:auto;font-family:"DM Mono",monospace;font-size:11px;color:var(--muted)}
+.t-idea{border-color:var(--mustard)} .t-todo{border-color:var(--rust)} .t-reminder{border-color:var(--orange)}
+.t-recommendation{border-color:var(--avocado)} .t-fact{border-color:var(--brown)} .t-person{border-color:#9a5b8a}
+.t-quote{border-color:#4f7a8a} .t-other{border-color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:15px}
+
+/* ---------- Library ---------- */
+.search{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--brown);background:var(--paper);font-size:16px;outline:none}
+.seg{display:flex;background:var(--brown);border-radius:999px;padding:4px;margin:12px 0 4px}
+.seg button{flex:1;padding:8px 0;border-radius:999px;color:var(--cream);font-size:14px;font-weight:500}
+.seg button.on{background:var(--mustard);color:var(--ink)}
+details.group{margin-top:12px}
+details.group summary{list-style:none;display:flex;align-items:center;gap:10px;padding:8px 2px;cursor:pointer}
+details.group summary::-webkit-details-marker{display:none}
+details.group summary .gname{font-family:Shrikhand,serif;font-size:20px;color:var(--brown)}
+details.group summary .count{font-family:"DM Mono",monospace;font-size:12px;background:var(--brown);color:var(--cream);border-radius:999px;padding:2px 8px}
+details.group summary .chev{margin-left:auto;transition:transform .15s;color:var(--muted)}
+details.group[open] summary .chev{transform:rotate(90deg)}
+
+/* ---------- Ask ---------- */
+.chat{display:flex;flex-direction:column;gap:12px;min-height:40vh}
+.bubble{max-width:88%;padding:11px 14px;border-radius:18px;line-height:1.45;font-size:16px;white-space:pre-wrap}
+.bubble.q{align-self:flex-end;background:var(--brown);color:var(--cream);border-bottom-right-radius:6px}
+.bubble.a{align-self:flex-start;background:var(--paper);border-bottom-left-radius:6px;border:2px solid var(--brown)}
+.bubble.a .refs{margin-top:10px}
+.bubble.a .card{margin-bottom:6px;box-shadow:none;border-top:1px solid var(--line)}
+.askbar{position:fixed;left:0;right:0;bottom:calc(70px + var(--safe-b));padding:10px 14px;background:linear-gradient(transparent,var(--cream) 30%);display:none}
+.askbar.on{display:block}
+.askbar .inner{max-width:640px;margin:0 auto;display:flex;gap:8px;background:var(--paper);border:2px solid var(--brown);border-radius:999px;padding:5px 5px 5px 16px}
+.askbar input{flex:1;border:0;background:transparent;outline:none;font-size:16px;min-width:0}
+.iconbtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--brown);color:var(--cream);flex:none}
+.iconbtn.rec{background:var(--orange);animation:pulse 1.2s infinite}
+.suggest{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.suggest button{background:var(--paper);border:1.5px solid var(--brown);border-radius:999px;padding:8px 12px;font-size:14px}
+.typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.2}}
+
+/* ---------- Tabs ---------- */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--brown);display:flex;padding:8px 8px calc(8px + var(--safe-b));z-index:6}
+nav button{flex:1;color:var(--cream);opacity:.55;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-family:"DM Mono",monospace;letter-spacing:1.5px;text-transform:uppercase;padding:4px 0}
+nav button.on{opacity:1;color:var(--mustard)}
+nav svg{width:24px;height:24px}
+
+/* ---------- Sheet ---------- */
+.scrim{position:fixed;inset:0;background:rgba(42,25,15,.5);z-index:10;display:none}
+.scrim.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--cream);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--safe-b));max-height:88dvh;overflow:auto;transform:translateY(105%);transition:transform .22s ease}
+.sheet.on{transform:none;visibility:visible}
+.sheet:not(.on){visibility:hidden;transition:transform .22s ease, visibility 0s .22s}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--muted);margin:0 auto 12px;opacity:.5}
+.sheet label{display:block;font-family:"DM Mono",monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.sheet textarea,.sheet input,.sheet select{width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--brown);background:var(--paper);font-size:16px;outline:none}
+.sheet textarea{min-height:110px;resize:vertical;line-height:1.4}
+.sheet .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.sheet .raw{font-size:13px;color:var(--muted);margin-top:8px;font-style:italic}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--cream);padding:11px 16px;border-radius:999px;font-size:14px;z-index:20;transition:.2s;display:flex;gap:12px;align-items:center;max-width:92vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast button{color:var(--mustard);font-weight:700}
+
+.gate{position:fixed;inset:0;z-index:30;background:var(--brown);color:var(--cream);display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+.gate.on{display:flex}
+.gate img{width:120px;height:120px;border-radius:26px;margin-bottom:18px}
+.gate .logo{font-size:52px}
+.gate input{margin-top:22px;width:100%;max-width:300px;padding:14px;border-radius:12px;border:0;font-size:18px;text-align:center;background:var(--paper)}
+.gate .btn{margin-top:12px;background:var(--mustard);color:var(--ink);padding:12px 28px}
+.gate p{opacity:.75;max-width:300px;font-size:14px}
+.err{color:var(--mustard);min-height:20px;margin-top:8px;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <img src="/icon.svg" alt="">
+  <div class="logo">memo</div>
+  <p>Things worth keeping. Enter your passcode to unlock your tapes.</p>
+  <input id="passIn" type="password" placeholder="Passcode" autocomplete="current-password">
+  <button class="btn" id="passGo">Unlock</button>
+  <div class="err" id="passErr"></div>
+</div>
+
+<header>
+  <div class="brand"><div class="logo">memo</div><div class="side" id="sideLabel">Side A</div></div>
+  <div class="stripes"></div>
+</header>
+
+<main>
+  <!-- RECORD -->
+  <section class="view on" id="v-record">
+    <div class="deck" id="deck">
+      <div class="cassette">
+        <div class="label">
+          <div class="top"><b>memo</b><span class="counter" id="counter">000</span></div>
+          <div class="window">
+            <div class="reel"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="5" fill="#2A190F"/><g fill="#2A190F"><rect x="16.5" y="2" width="3" height="8" rx="1"/><rect x="16.5" y="26" width="3" height="8" rx="1"/><rect x="2" y="16.5" width="8" height="3" rx="1"/><rect x="26" y="16.5" width="8" height="3" rx="1"/></g></svg></div>
+            <div class="tape"></div>
+            <div class="reel"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="5" fill="#2A190F"/><g fill="#2A190F"><rect x="16.5" y="2" width="3" height="8" rx="1"/><rect x="16.5" y="26" width="3" height="8" rx="1"/><rect x="2" y="16.5" width="8" height="3" rx="1"/><rect x="26" y="16.5" width="8" height="3" rx="1"/></g></svg></div>
+          </div>
+          <div class="lstripes"></div>
+        </div>
+      </div>
+      <button class="recbtn" id="recBtn" aria-label="Record"><span class="dot"></span><span id="recLabel">REC</span></button>
+      <p class="hint" id="recHint">Tap, say the thing, tap again. Memo files it.</p>
+    </div>
+
+    <div class="compose">
+      <textarea id="draft" placeholder="…or type it here"></textarea>
+      <div class="row">
+        <button class="btn ghost" id="clearBtn">Clear</button>
+        <button class="btn orange" id="saveBtn">Save memo</button>
+      </div>
+    </div>
+
+    <h2>Just filed</h2>
+    <div id="recent"></div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="view" id="v-library">
+    <input class="search" id="search" type="search" placeholder="Search everything…">
+    <div class="seg" id="seg">
+      <button data-g="topic" class="on">Topic</button>
+      <button data-g="date">Date</button>
+      <button data-g="type">Type</button>
+      <button data-g="upcoming">Upcoming</button>
+    </div>
+    <div id="lib"></div>
+  </section>
+
+  <!-- ASK -->
+  <section class="view" id="v-ask">
+    <div class="chat" id="chat">
+      <div class="bubble a">Ask me anything you might've told me. I'll dig through the tapes.</div>
+      <div class="suggest" id="suggest">
+        <button>What have I been meaning to do?</button>
+        <button>Any book or show recommendations?</button>
+        <button>What did I save this week?</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="askbar" id="askbar"><div class="inner">
+  <input id="askIn" placeholder="Did I put something in about…" enterkeyhint="send">
+  <button class="iconbtn" id="askMic" aria-label="Speak question"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12z"/></svg></button>
+  <button class="iconbtn" id="askGo" aria-label="Ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
+</div></div>
+
+<nav>
+  <button data-v="record" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>Record</button>
+  <button data-v="library"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v3H3zm0 5h18v3H3zm0 5h12v3H3z"/></svg>Tapes</button>
+  <button data-v="ask"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v12H8l-4 4z"/></svg>Ask</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <label>Memo</label>
+  <textarea id="eText"></textarea>
+  <div class="raw" id="eRaw"></div>
+  <div class="two">
+    <div><label>Topic</label><input id="eTopic" list="topicList"><datalist id="topicList"></datalist></div>
+    <div><label>Type</label><select id="eType"></select></div>
+  </div>
+  <div class="two">
+    <div><label>About date</label><input id="eWhen" type="date"></div>
+    <div><label>Tags</label><input id="eTags" placeholder="comma, separated"></div>
+  </div>
+  <div class="row">
+    <button class="btn orange" id="eSave">Save</button>
+    <button class="btn ghost" id="eDone">Mark done</button>
+    <button class="btn ghost" id="eRefile">Re-file with AI</button>
+    <button class="btn ghost" id="eDelete" style="color:var(--rust);border-color:var(--rust)">Delete</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastAct"></button></div>
+
+<script>
+(() => {
+const $ = (s) => document.querySelector(s);
+const TYPES = ["idea","todo","reminder","recommendation","fact","person","quote","other"];
+const TYPE_LABEL = {idea:"Ideas",todo:"To-dos",reminder:"Reminders",recommendation:"Recommendations",fact:"Facts",person:"People",quote:"Quotes",other:"Other"};
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+// ---------- storage (safe) ----------
+const ls = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
+};
+
+let pass = ls.get("memo.pass", "");
+let memos = ls.get("memo.cache", []);
+let pending = ls.get("memo.pending", []);   // memos waiting to reach the server
+let groupBy = ls.get("memo.groupBy", "topic");
+let history = [];
+let editing = null;
+let cloudVoice = ls.get("memo.cloudVoice", false); // true when the server has a transcription key
+
+// ---------- api ----------
+async function api(action, payload = {}) {
+  const r = await fetch("/api/memo", {
+    method: "POST",
+    headers: {"content-type":"application/json","x-memo-passcode": pass},
+    body: JSON.stringify({action, tz: TZ, ...payload})
+  });
+  const d = await r.json().catch(() => ({error: "Bad response"}));
+  if (r.status === 401) { showGate("That passcode didn't work."); throw new Error("auth"); }
+  if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+  return d;
+}
+const persist = () => { ls.set("memo.cache", memos); ls.set("memo.pending", pending); };
+
+// ---------- gate ----------
+function showGate(msg){ $("#gate").classList.add("on"); $("#passErr").textContent = msg || ""; setTimeout(()=>$("#passIn").focus(),100); }
+$("#passGo").onclick = async () => {
+  pass = $("#passIn").value.trim(); if (!pass) return;
+  try { await api("ping"); ls.set("memo.pass", pass); $("#gate").classList.remove("on"); refresh(); }
+  catch(e){ if (e.message !== "auth") $("#passErr").textContent = "Couldn't reach Memo: " + e.message; }
+};
+$("#passIn").addEventListener("keydown", e => { if (e.key === "Enter") $("#passGo").click(); });
+
+// ---------- toast ----------
+let toastT;
+function toast(msg, actLabel, act){
+  $("#toastMsg").textContent = msg;
+  const b = $("#toastAct"); b.textContent = actLabel || ""; b.style.display = actLabel ? "" : "none";
+  b.onclick = () => { act && act(); $("#toast").classList.remove("on"); };
+  $("#toast").classList.add("on"); clearTimeout(toastT);
+  toastT = setTimeout(() => $("#toast").classList.remove("on"), actLabel ? 5000 : 2600);
+}
+
+// ---------- helpers ----------
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dayKey = (iso) => new Date(iso).toLocaleDateString("en-CA");
+function relDay(iso){
+  const d = new Date(iso), now = new Date();
+  const days = Math.floor((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+  if (days === 0) return "Today"; if (days === 1) return "Yesterday";
+  if (days < 7) return d.toLocaleDateString(undefined,{weekday:"long"});
+  return d.toLocaleDateString(undefined,{month:"long", year: d.getFullYear()===now.getFullYear()?undefined:"numeric"});
+}
+const shortDate = (iso) => new Date(iso).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const whenLabel = (w) => new Date(w + "T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const all = () => [...pending.map(p => ({...p, pending:true})), ...memos].sort((a,b)=> b.createdAt.localeCompare(a.createdAt));
+const byId = (id) => all().find(m => m.id === id);
+
+function card(m){
+  const chips = [];
+  if (m.pending) chips.push(`<span class="chip pending">waiting for signal…</span>`);
+  else if (m.filing) chips.push(`<span class="chip pending">filing…</span>`);
+  else {
+    chips.push(`<span class="chip topic">${esc(m.topic||"Unsorted")}</span>`);
+    if (m.when) chips.push(`<span class="chip when">${esc(whenLabel(m.when))}</span>`);
+    (m.tags||[]).slice(0,3).forEach(t => chips.push(`<span class="chip">#${esc(t)}</span>`));
+  }
+  return `<div class="card t-${esc(m.type||"other")} ${m.done?"done":""}" data-id="${esc(m.id)}">
+    ${m.title ? `<div class="t">${esc(m.title)}</div>` : ""}
+    <div class="x">${esc(m.text || m.raw)}</div>
+    <div class="meta">${chips.join("")}<span class="when-date">${shortDate(m.createdAt)}</span></div>
+  </div>`;
+}
+
+// ---------- render ----------
+function render(){
+  const list = all();
+  $("#counter").textContent = String(list.length).padStart(3,"0");
+  $("#sideLabel").textContent = list.length > 90 ? "Side B" : "Side A";
+  $("#recent").innerHTML = list.length ? list.slice(0,5).map(card).join("") : `<div class="empty">Nothing on tape yet. Hit REC and say something you don't want to forget.</div>`;
+  renderLib();
+  const topics = [...new Set(memos.map(m=>m.topic).filter(Boolean))].sort();
+  $("#topicList").innerHTML = topics.map(t=>`<option value="${esc(t)}">`).join("");
+}
+
+function renderLib(){
+  const q = $("#search").value.trim().toLowerCase();
+  let list = all();
+  if (q) list = list.filter(m => [m.text,m.raw,m.title,m.topic,m.type,(m.tags||[]).join(" "),(m.people||[]).join(" ")].join(" ").toLowerCase().includes(q));
+  document.querySelectorAll("#seg button").forEach(b => b.classList.toggle("on", b.dataset.g === groupBy));
+
+  const groups = new Map(); const add = (k,m) => { if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(m); };
+  if (groupBy === "topic") {
+    list.forEach(m => add(m.pending||m.filing ? "Filing…" : (m.topic||"Unsorted"), m));
+  } else if (groupBy === "date") list.forEach(m => add(relDay(m.createdAt), m));
+  else if (groupBy === "type") list.forEach(m => add(TYPE_LABEL[m.type] || "Filing…", m));
+  else {
+    const today = new Date().toLocaleDateString("en-CA");
+    list.filter(m => m.when && !m.done).sort((a,b)=>a.when.localeCompare(b.when)).forEach(m => add(m.when < today ? "Past due" : whenLabel(m.when), m));
+    list.filter(m => (m.type==="todo"||m.type==="reminder") && !m.when && !m.done).forEach(m => add("Open to-dos, no date", m));
+  }
+  let entries = [...groups.entries()];
+  if (groupBy === "topic") entries.sort((a,b)=> b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const openAll = !!q || entries.length <= 3 || groupBy === "upcoming";
+  $("#lib").innerHTML = entries.length ? entries.map(([k, ms], i) => `
+    <details class="group" ${openAll || i < 2 ? "open" : ""}>
+      <summary><span class="gname">${esc(k)}</span><span class="count">${ms.length}</span><span class="chev">›</span></summary>
+      ${ms.map(card).join("")}
+    </details>`).join("") : `<div class="empty">${q ? "No matches. Try the Ask tab, it's smarter about fuzzy stuff." : groupBy==="upcoming" ? "Nothing with a date coming up." : "No memos yet."}</div>`;
+}
+
+// ---------- data flow ----------
+async function refresh(){
+  render();
+  try { const p = await api("ping"); cloudVoice = !!p.transcribe; ls.set("memo.cloudVoice", cloudVoice); } catch(e){ if (e.message === "auth") return; }
+  try { const d = await api("list"); memos = d.memos; persist(); render(); flush(); }
+  catch(e){ if (e.message !== "auth") console.warn(e); }
+}
+
+async function saveMemo(text){
+  text = text.trim(); if (!text) return;
+  const p = { id: (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random()), raw: text, text, createdAt: new Date().toISOString() };
+  pending.push(p); persist(); render();
+  await sendPending(p, true);
+}
+async function sendPending(p, announce){
+  const idx = () => pending.findIndex(x => x.id === p.id);
+  p.filing = true;
+  try {
+    const { memo } = await api("add", { id: p.id, text: p.raw, createdAt: p.createdAt });
+    const i = idx(); if (i >= 0) pending.splice(i, 1); if (!memos.some(x => x.id === memo.id)) memos.push(memo); persist(); render();
+    if (announce) toast(`Filed under ${memo.topic}`, "Undo", () => removeMemo(memo.id, true));
+  } catch(e) {
+    p.filing = false; render();
+    if (announce && e.message !== "auth") toast("Saved on this phone. I'll sync it when you're back online.");
+  }
+}
+let flushing = false;
+async function flush(){ if (flushing) return; flushing = true; for (const p of [...pending]) await sendPending(p); flushing = false; }
+window.addEventListener("online", flush);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+
+async function removeMemo(id, quiet){
+  const pi = pending.findIndex(p => p.id === id);
+  if (pi >= 0) { pending.splice(pi,1); persist(); render(); return; }
+  const old = memos; memos = memos.filter(m => m.id !== id); persist(); render();
+  try { await api("delete", {id}); if (!quiet) toast("Erased."); }
+  catch(e){ memos = old; persist(); render(); toast("Couldn't delete: " + e.message); }
+}
+
+// ---------- speech ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function makeRecorder(target, onState, onFinish){
+  let rec = null, on = false, base = "";
+  function start(){
+    if (!SR) { toast("Voice not supported here. Use the keyboard mic 🎤 instead."); target.focus(); return; }
+    base = target.value ? target.value.trim() + " " : "";
+    rec = new SR(); rec.lang = navigator.language || "en-US"; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = (e) => {
+      let txt = "";
+      for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+      target.value = base + txt.trim();
+    };
+    rec.onerror = (e) => {
+      if (e.error === "no-speech" || e.error === "aborted") return;
+      on = false; onState(false);
+      if (e.error === "not-allowed" || e.error === "service-not-allowed")
+        toast("Mic is blocked. Allow it in Settings › Safari › Microphone, or use the keyboard mic.");
+      else toast("Mic hiccup: " + e.error);
+    };
+    rec.onend = () => {
+      if (on) { // iOS stops after a pause; keep listening until you tap stop
+        base = target.value ? target.value.trim() + " " : "";
+        try { rec.start(); return; } catch {}
+      }
+      on = false; onState(false);
+    };
+    try { rec.start(); on = true; onState(true); } catch(e){ toast("Couldn't start the mic."); }
+  }
+  function stop(){
+    if (!on) return; on = false;
+    try { rec.stop(); } catch {}
+    onState(false);
+    setTimeout(() => onFinish && onFinish(), 450); // let the last words land
+  }
+  return { toggle(){ on ? stop() : start(); }, get on(){ return on; } };
+}
+
+// Cloud recorder: records real audio and has the server transcribe it. Works in Safari AND the home-screen app.
+function makeCloudRecorder(target, onState, onFinish){
+  let mr = null, stream = null, chunks = [], on = false, timer = null;
+  const pickMime = () => {
+    if (!window.MediaRecorder) return null;
+    for (const m of ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"]) if (MediaRecorder.isTypeSupported?.(m)) return m;
+    return "";
+  };
+  const toB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = rej; r.readAsDataURL(blob); });
+  async function start(){
+    const mime = pickMime();
+    if (mime === null) return false;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch(e){ toast("Mic is blocked. Allow it in Settings › Safari › Microphone (or Settings › Memo)."); return true; }
+    chunks = [];
+    mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(chunks, { type: mr.mimeType || mime || "audio/mp4" });
+      onState("busy");
+      try {
+        const { text } = await api("transcribe", { audio: await toB64(blob), mime: blob.type });
+        if (text) { target.value = (target.value ? target.value.trim() + " " : "") + text; }
+        else toast("Didn't catch anything. Try again?");
+        onState(false);
+        if (text) onFinish && onFinish();
+      } catch(e) {
+        onState(false);
+        if (e.message !== "auth") toast("Couldn't transcribe (" + e.message + "). Use the keyboard mic for now.");
+      }
+    };
+    mr.start(1000); on = true; onState(true);
+    timer = setTimeout(stop, 5 * 60 * 1000); // auto-stop at 5 minutes
+    return true;
+  }
+  function stop(){ if (!on) return; on = false; clearTimeout(timer); try { mr.stop(); } catch {} }
+  return { async toggle(){ if (on) stop(); else if (!(await start())) return false; return true; }, get on(){ return on; } };
+}
+
+// Picks the best available engine each time you tap.
+function makeVoice(target, onState, onFinish){
+  const cloud = makeCloudRecorder(target, onState, onFinish);
+  const local = makeRecorder(target, onState, onFinish);
+  let active = null;
+  return { async toggle(){
+    if (active && active.on) return active.toggle();
+    if (cloudVoice && await cloud.toggle() !== false) { active = cloud; return; }
+    active = local; local.toggle();
+  }};
+}
+
+const mainRec = makeVoice($("#draft"),
+  (st) => {
+    const isOn = st === true, busy = st === "busy";
+    $("#deck").classList.toggle("recording", isOn || busy);
+    $("#recLabel").textContent = isOn ? "STOP" : busy ? "…" : "REC";
+    $("#recBtn").disabled = busy;
+    $("#recHint").textContent = isOn ? "Listening… tap STOP when you're done." : busy ? "Transcribing…" : "Tap, say the thing, tap again. Memo files it.";
+  },
+  () => { const t = $("#draft").value; if (t.trim()) { $("#draft").value = ""; saveMemo(t); } }
+);
+$("#recBtn").onclick = () => { if (navigator.vibrate) navigator.vibrate(15); mainRec.toggle(); };
+$("#saveBtn").onclick = () => { const t = $("#draft").value; $("#draft").value = ""; saveMemo(t); };
+$("#clearBtn").onclick = () => { $("#draft").value = ""; };
+
+// ---------- tabs ----------
+function go(v){
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  $("#askbar").classList.toggle("on", v === "ask");
+  document.body.style.paddingBottom = v === "ask" ? "calc(150px + env(safe-area-inset-bottom))" : "";
+  window.scrollTo(0, v === "ask" ? document.body.scrollHeight : 0);
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => go(b.dataset.v));
+document.querySelectorAll("#seg button").forEach(b => b.onclick = () => { groupBy = b.dataset.g; ls.set("memo.groupBy", groupBy); renderLib(); });
+$("#search").addEventListener("input", renderLib);
+
+// ---------- edit sheet ----------
+$("#eType").innerHTML = TYPES.map(t => `<option value="${t}">${TYPE_LABEL[t]}</option>`).join("");
+document.addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) openSheet(c.dataset.id); });
+function openSheet(id){
+  const m = byId(id); if (!m) return;
+  editing = m;
+  $("#eText").value = m.text || m.raw;
+  $("#eRaw").textContent = m.raw && m.raw !== m.text ? `You said: "${m.raw}"` : "";
+  $("#eTopic").value = m.topic || ""; $("#eType").value = m.type || "other";
+  $("#eWhen").value = m.when || ""; $("#eTags").value = (m.tags||[]).join(", ");
+  $("#eDone").textContent = m.done ? "Mark not done" : "Mark done";
+  $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
+}
+function closeSheet(){ $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); editing = null; }
+$("#scrim").onclick = closeSheet;
+async function patch(p, msg){
+  const m = editing; if (!m) return;
+  if (m.pending) { Object.assign(m, p); closeSheet(); return; }
+  try { const { memo } = await api("update", { id: m.id, patch: p }); memos = memos.map(x => x.id === memo.id ? memo : x); persist(); render(); closeSheet(); if (msg) toast(msg); }
+  catch(e){ toast("Couldn't save: " + e.message); }
+}
+$("#eSave").onclick = () => patch({
+  text: $("#eText").value.trim(), topic: $("#eTopic").value.trim() || "Unsorted", type: $("#eType").value,
+  when: $("#eWhen").value || null, tags: $("#eTags").value.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean)
+}, "Updated.");
+$("#eDone").onclick = () => patch({ done: !editing.done });
+$("#eDelete").onclick = () => { const id = editing.id; closeSheet(); removeMemo(id); };
+$("#eRefile").onclick = async () => {
+  const m = editing; if (!m || m.pending) return;
+  $("#eRefile").textContent = "Filing…";
+  try { await api("update", {id: m.id, patch: {text: $("#eText").value.trim()}}); const { memo } = await api("refile", { id: m.id }); memos = memos.map(x => x.id === memo.id ? memo : x); persist(); render(); closeSheet(); toast(`Re-filed under ${memo.topic}`); }
+  catch(e){ toast("Couldn't re-file: " + e.message); }
+  $("#eRefile").textContent = "Re-file with AI";
+};
+
+// ---------- ask ----------
+function bubble(cls, html){ const d = document.createElement("div"); d.className = "bubble " + cls; d.innerHTML = html; $("#chat").appendChild(d); window.scrollTo(0, document.body.scrollHeight); return d; }
+async function askQ(q){
+  q = q.trim(); if (!q) return;
+  $("#askIn").value = ""; $("#suggest")?.remove();
+  bubble("q", esc(q));
+  const a = bubble("a", `<span class="typing"><i></i><i></i><i></i></span>`);
+  try {
+    const { answer, ids } = await api("ask", { question: q, history });
+    history.push({role:"user", text:q}, {role:"memo", text:answer});
+    const refs = ids.map(byId).filter(Boolean);
+    a.innerHTML = esc(answer) + (refs.length ? `<div class="refs">${refs.map(card).join("")}</div>` : "");
+  } catch(e){ a.textContent = e.message === "auth" ? "Locked. Enter your passcode." : "Couldn't reach the tapes: " + e.message; }
+  window.scrollTo(0, document.body.scrollHeight);
+}
+$("#askGo").onclick = () => askQ($("#askIn").value);
+$("#askIn").addEventListener("keydown", e => { if (e.key === "Enter") askQ($("#askIn").value); });
+$("#suggest").addEventListener("click", e => { if (e.target.tagName === "BUTTON") askQ(e.target.textContent); });
+const askRec = makeVoice($("#askIn"), (st) => { $("#askMic").classList.toggle("rec", st === true); $("#askIn").placeholder = st === "busy" ? "Transcribing…" : "Did I put something in about…"; }, () => askQ($("#askIn").value));
+$("#askMic").onclick = () => askRec.toggle();
+
+// ---------- boot ----------
+render();
+if (!pass) showGate(); else refresh();
+})();
+</script>
+</body>
+</html>

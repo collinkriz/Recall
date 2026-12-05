@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="label"><rect x="96" y="150" width="320" height="150" rx="14"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#F3E3C0"/>
+  <!-- sunburst stripes behind -->
+  <g opacity="0.9">
+    <rect x="0" y="372" width="512" height="26" fill="#E8A93B"/>
+    <rect x="0" y="398" width="512" height="26" fill="#E2702A"/>
+    <rect x="0" y="424" width="512" height="26" fill="#B6461F"/>
+    <rect x="0" y="450" width="512" height="62" fill="#5A3420"/>
+  </g>
+  <!-- cassette body -->
+  <rect x="56" y="104" width="400" height="268" rx="30" fill="#3B2416"/>
+  <rect x="72" y="120" width="368" height="236" rx="20" fill="#4B2E1C"/>
+  <!-- label -->
+  <g clip-path="url(#label)">
+    <rect x="96" y="150" width="320" height="150" fill="#F3E3C0"/>
+    <rect x="96" y="150" width="320" height="42" fill="#F3E3C0"/>
+    <rect x="96" y="246" width="320" height="18" fill="#E8A93B"/>
+    <rect x="96" y="264" width="320" height="18" fill="#E2702A"/>
+    <rect x="96" y="282" width="320" height="18" fill="#B6461F"/>
+  </g>
+  <text x="256" y="190" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="900" font-style="italic" font-size="44" fill="#3B2416">memo</text>
+  <!-- tape window -->
+  <rect x="150" y="200" width="212" height="56" rx="28" fill="#2A190F"/>
+  <circle cx="198" cy="228" r="22" fill="#F3E3C0"/>
+  <circle cx="314" cy="228" r="22" fill="#F3E3C0"/>
+  <circle cx="198" cy="228" r="9" fill="#2A190F"/>
+  <circle cx="314" cy="228" r="9" fill="#2A190F"/>
+  <rect x="228" y="218" width="56" height="20" rx="4" fill="#7A4A2A"/>
+  <!-- bottom trapezoid -->
+  <path d="M146 356 L170 316 L342 316 L366 356 Z" fill="#2A190F"/>
+  <circle cx="196" cy="340" r="7" fill="#4B2E1C"/>
+  <circle cx="316" cy="340" r="7" fill="#4B2E1C"/>
+  <!-- screws -->
+  <circle cx="84" cy="132" r="6" fill="#7A4A2A"/><circle cx="428" cy="132" r="6" fill="#7A4A2A"/>
+  <circle cx="84" cy="344" r="6" fill="#7A4A2A"/><circle cx="428" cy="344" r="6" fill="#7A4A2A"/>
+</svg>

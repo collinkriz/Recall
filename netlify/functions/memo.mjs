@@ -3,6 +3,7 @@
 //   ANTHROPIC_API_KEY  - your Claude API key
 //   MEMO_PASSCODE      - any passcode you pick; the app asks for it once per device
 //   MEMO_MODEL_FAST    - optional, model for filing memos (default claude-haiku-5-5)
+//   GEMINI_API_KEY     - optional, voice transcription via Gemini (used if OPENAI_API_KEY is not set)
 //   MEMO_MODEL_SMART   - optional, model for answering questions (default claude-sonnet-5-5)
 import { getStore } from "@netlify/blobs";
 
@@ -106,6 +107,25 @@ ${lines || "(no memos yet)"}`;
   return { answer: String(out.answer || ""), ids: (out.ids || []).filter((id) => valid.has(id)) };
 }
 
+// Gemini transcription: sends the recording inline and asks for a plain transcript.
+async function geminiTranscribe(bytes, mime) {
+  const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: "POST",
+    headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "content-type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [
+        { inline_data: { mime_type: mime, data: bytes.toString("base64") } },
+        { text: "Transcribe this voice memo word for word. Output only the transcript text, nothing else. If there is no speech, output nothing." },
+      ] }],
+      generationConfig: { temperature: 0 },
+    }),
+  });
+  if (!r.ok) throw new Error(`Gemini ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  const d = await r.json();
+  return (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+}
+
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
   if (!process.env.MEMO_PASSCODE) return json({ error: "MEMO_PASSCODE is not set in Netlify" }, 500);
@@ -118,14 +138,16 @@ export default async (req) => {
   try {
     switch (body.action) {
       case "ping":
-        return json({ ok: true, ai: !!process.env.ANTHROPIC_API_KEY, transcribe: !!process.env.OPENAI_API_KEY });
+        return json({ ok: true, ai: !!process.env.ANTHROPIC_API_KEY, transcribe: !!(process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY) });
 
       case "transcribe": {
-        if (!process.env.OPENAI_API_KEY) return json({ error: "OPENAI_API_KEY is not set" }, 400);
+        if (!process.env.OPENAI_API_KEY && !process.env.GEMINI_API_KEY)
+          return json({ error: "No transcription key set (OPENAI_API_KEY or GEMINI_API_KEY)" }, 400);
         const mime = String(body.mime || "audio/mp4").split(";")[0];
         const ext = mime.includes("webm") ? "webm" : mime.includes("ogg") ? "ogg" : mime.includes("wav") ? "wav" : "mp4";
         const bytes = Buffer.from(String(body.audio || ""), "base64");
         if (bytes.length < 500) return json({ text: "" });
+        if (!process.env.OPENAI_API_KEY) return json({ text: await geminiTranscribe(bytes, mime) });
         const form = new FormData();
         form.append("file", new Blob([bytes], { type: mime }), `memo.${ext}`);
         form.append("model", process.env.MEMO_TRANSCRIBE_MODEL || "gpt-4o-mini-transcribe");

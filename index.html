@@ -128,8 +128,8 @@ main{padding:18px;max-width:640px;margin:0 auto}
 .rv-edit,.rv-editrow{display:none}
 .review.editing .rv-text{display:none}
 .review.editing .rv-edit{display:block;width:100%;min-height:130px;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(59,36,22,.35);background:#fff8ea;font-size:16.5px;line-height:1.4;outline:none;resize:none}
-.review.editing .rv-editrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.rv-editrow input{min-width:0;padding:9px 10px;border-radius:10px;border:1.5px solid rgba(59,36,22,.35);background:#fff8ea;font-size:16px;outline:none}
+.review.editing .rv-editrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.rv-editrow input{min-width:0;width:100%;height:42px;padding:9px 10px;border-radius:10px;border:1.5px solid rgba(59,36,22,.35);background:#fff8ea;font-size:16px;outline:none}
 .rv-edit:focus,.rv-editrow input:focus{border-color:var(--brown)}
 .rv-meta{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 4px}
 .review.editing .rv-meta{display:none}
@@ -225,11 +225,21 @@ nav svg{width:24px;height:24px}
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--muted);margin:-6px auto 10px;opacity:.5;box-sizing:content-box;padding:8px 40px;background-clip:content-box}
 .sheet.dragging{transition:none}
 .sheet label{display:block;font-family:"DM Mono",monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
-.sheet textarea,.sheet input,.sheet select{width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--brown);background:var(--paper);font-size:16px;outline:none}
+.sheet textarea,.sheet input,.sheet select{width:100%;min-width:0;padding:10px 12px;border-radius:10px;border:1.5px solid rgba(59,36,22,.4);background:var(--paper);font-size:16px;outline:none}
+.sheet textarea:focus,.sheet input:focus,.sheet select:focus{border-color:var(--brown)}
+.sheet input,.sheet select{height:46px}
+/* iOS gives date fields a built-in minimum width that overflows grid cells; reset it */
+input[type="date"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type="date"]::-webkit-datetime-edit{padding:0}
 .sheet textarea{min-height:110px;resize:vertical;line-height:1.4}
 .sheet .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .sheet .raw{font-size:13px;color:var(--muted);margin-top:8px;font-style:italic}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two>div{min-width:0}
+.sheet .two-btn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.sheet .end-row{display:flex;align-items:center;margin-top:10px}
+.sheet .end-row .btn{padding:10px 26px}
 
 .toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,16px);opacity:0;pointer-events:none;background:rgba(42,25,15,.96);color:var(--cream);padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.35;z-index:20;transition:opacity .2s,transform .25s cubic-bezier(.3,1.3,.5,1);display:flex;gap:14px;align-items:center;width:max-content;max-width:min(420px,calc(100vw - 32px));box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -392,11 +402,14 @@ nav svg{width:24px;height:24px}
     <div><label>About date</label><input id="eWhen" type="date"></div>
     <div><label>Tags</label><input id="eTags" placeholder="comma, separated"></div>
   </div>
-  <div class="row">
-    <button class="btn orange" id="eSave">Save</button>
+  <div class="row two-btn">
     <button class="btn ghost" id="eDone">Mark done</button>
     <button class="btn ghost" id="eRefile">Re-file with AI</button>
-    <button class="btn ghost" id="eDelete" style="color:var(--rust);border-color:var(--rust)">Delete</button>
+  </div>
+  <div class="row end-row">
+    <button class="rv-discard" id="eDelete">Delete</button>
+    <span style="flex:1"></span>
+    <button class="btn orange" id="eSave">Save</button>
   </div>
 </div>
 

@@ -150,6 +150,7 @@ nav svg{width:24px;height:24px}
 .gate input{margin-top:22px;width:100%;max-width:300px;padding:14px;border-radius:12px;border:0;font-size:18px;text-align:center;background:var(--paper)}
 .gate .btn{margin-top:12px;background:var(--mustard);color:var(--ink);padding:12px 28px}
 .gate p{opacity:.75;max-width:300px;font-size:14px}
+.ver{text-align:center;font-family:"DM Mono",monospace;font-size:11px;letter-spacing:1px;color:var(--muted);margin:34px 0 8px;opacity:.8}
 .err{color:var(--mustard);min-height:20px;margin-top:8px;font-size:14px}
 </style>
 </head>
@@ -223,6 +224,7 @@ nav svg{width:24px;height:24px}
       </div>
     </div>
   </section>
+  <div class="ver" id="ver">Last updated …</div>
 </main>
 
 <div class="askbar" id="askbar"><div class="inner">
@@ -593,6 +595,13 @@ $("#askIn").addEventListener("keydown", e => { if (e.key === "Enter") askQ($("#a
 $("#suggest").addEventListener("click", e => { if (e.target.tagName === "BUTTON") askQ(e.target.textContent); });
 const askRec = makeVoice($("#askIn"), (st) => { $("#askMic").classList.toggle("rec", st === true); $("#askIn").placeholder = st === "busy" ? "Transcribing…" : "Did I put something in about…"; }, () => askQ($("#askIn").value));
 $("#askMic").onclick = () => askRec.toggle();
+
+// ---------- version stamp ----------
+fetch("/version.json", { cache: "no-store" }).then(r => r.json()).then(v => {
+  const d = new Date(v.built);
+  $("#ver").textContent = "Last updated " + d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) +
+    " · " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) + " · " + v.commit;
+}).catch(() => { $("#ver").textContent = ""; });
 
 // ---------- boot ----------
 render();

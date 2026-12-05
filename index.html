@@ -14,7 +14,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Caveat:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
   --cream:#F3E3C0; --paper:#FBF1DC; --brown:#3B2416; --brown2:#4B2E1C; --ink:#2A190F;
@@ -38,35 +38,78 @@ header{position:sticky;top:0;z-index:5;background:var(--brown);color:var(--cream
 main{padding:18px;max-width:640px;margin:0 auto}
 .view{display:none}.view.on{display:block}
 
-/* ---------- Record ---------- */
-.deck{background:var(--brown);border-radius:26px;padding:18px;box-shadow:0 6px 0 var(--ink)}
-.cassette{background:var(--brown2);border-radius:16px;padding:14px;position:relative}
-.label{background:var(--paper);border-radius:8px;overflow:hidden}
-.label .top{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 6px}
-.label .top b{font-family:Shrikhand,serif;font-weight:400;font-size:20px;color:var(--brown)}
-.label .counter{font-family:"DM Mono",monospace;font-size:13px;color:var(--rust)}
-.window{margin:4px 18px 10px;height:62px;border-radius:31px;background:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
-.reel{width:46px;height:46px;border-radius:50%;background:var(--cream);display:grid;place-items:center}
-.reel svg{width:36px;height:36px}
-.recording .reel{animation:spin 1.6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.tape{flex:1;height:22px;margin:0 10px;border-radius:4px;background:#7A4A2A}
-.lstripes{height:30px;background:linear-gradient(var(--mustard) 0 33%,var(--orange) 33% 66%,var(--rust) 66%)}
+/* ---------- Record deck ---------- */
+.deck{position:relative;border-radius:28px;padding:14px 14px 22px;
+  background:linear-gradient(180deg,#4A2D1B 0%,#3B2416 38%,#33200F 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 -2px 0 rgba(0,0,0,.25) inset,0 14px 28px -12px rgba(42,25,15,.55),0 3px 0 #24150C}
+.bay{position:relative;border-radius:18px;padding:12px;background:#1E120A;
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.06)}
+.bay::after{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 70%,rgba(255,255,255,.04) 100%)}
+#cassette{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+#cassette.thunk{animation:thunk .34s cubic-bezier(.3,1.6,.5,1)}
+@keyframes thunk{0%{transform:translateY(0)}35%{transform:translateY(3px)}100%{transform:translateY(0)}}
+.cs-title{font-family:Caveat,cursive;font-size:32px;font-weight:700;fill:#3B2416}
+.cs-sub{font-family:Caveat,cursive;font-size:17px;fill:#7A5236}
+.cs-side{font-family:"DM Mono",monospace;font-size:13px;font-weight:500;fill:#F6EAD0}
 
-.recbtn{display:block;margin:20px auto 4px;width:118px;height:118px;border-radius:50%;background:var(--rust);box-shadow:0 7px 0 #7c2c10, inset 0 -6px 0 rgba(0,0,0,.15);color:var(--paper);font-family:"DM Mono",monospace;font-weight:500;letter-spacing:2px;font-size:15px;transition:transform .08s, box-shadow .08s}
-.recbtn:active{transform:translateY(5px);box-shadow:0 2px 0 #7c2c10}
-.recbtn .dot{display:block;width:26px;height:26px;border-radius:50%;background:var(--paper);margin:0 auto 8px}
-.recording .recbtn{background:var(--orange);animation:pulse 1.2s ease-in-out infinite}
-.recording .recbtn .dot{border-radius:5px}
-@keyframes pulse{50%{box-shadow:0 7px 0 #7c2c10,0 0 0 14px rgba(226,112,42,.25)}}
-.hint{text-align:center;color:var(--cream);opacity:.75;font-size:13px;margin:8px 0 0}
+.panel{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-top:12px}
+.vu{border-radius:12px;padding:6px 6px 0;background:linear-gradient(180deg,#F8EDD4,#EFDDB6);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.08);overflow:hidden;position:relative}
+.vu svg{display:block;width:100%;height:auto}
+.vu::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%)}
+.readout{border-radius:12px;background:#24150C;box-shadow:inset 0 2px 6px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.06);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px}
+.ledrow{display:flex;align-items:center;gap:7px;font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:1.8px;color:#A88A6E}
+.led{width:9px;height:9px;border-radius:50%;background:#4A2418;box-shadow:inset 0 1px 1px rgba(0,0,0,.6);transition:background .2s,box-shadow .2s}
+.is-rec .led{background:#FF5A2C;box-shadow:0 0 6px 1px rgba(255,90,44,.9),0 0 14px rgba(255,90,44,.5);animation:ledpulse 1.4s ease-in-out infinite}
+.is-busy .led{background:#F2B544;box-shadow:0 0 8px rgba(242,181,68,.8);animation:ledblink .5s steps(2) infinite}
+@keyframes ledpulse{50%{opacity:.55}}
+@keyframes ledblink{50%{opacity:.25}}
+.counter{display:flex;gap:3px}
+.digit{width:22px;height:30px;border-radius:4px;overflow:hidden;position:relative;
+  background:linear-gradient(180deg,#120A05,#2A190F 50%,#120A05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.digit .strip{position:absolute;left:0;right:0;top:0;transition:transform .45s cubic-bezier(.4,1.4,.5,1)}
+.digit .strip span{display:block;height:30px;line-height:30px;text-align:center;font-family:"DM Mono",monospace;font-size:18px;font-weight:500;color:#F6EAD0}
+.digit::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
+.cnt-label{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:2px;color:#8A6A52}
 
-.compose{margin-top:16px;background:var(--paper);border:2px solid var(--brown);border-radius:16px;padding:12px}
-.compose textarea{width:100%;border:0;background:transparent;resize:none;min-height:70px;outline:none;font-size:17px;line-height:1.4}
+.transport{display:flex;flex-direction:column;align-items:center;margin-top:20px}
+.rec{position:relative;width:116px;height:116px;border-radius:50%;padding:0;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 35%,#4E301E,#1E120A 72%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.07),inset 0 -3px 8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.07)}
+.rec::before{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #FF6B3D;opacity:0;pointer-events:none}
+.is-rec .rec::before{animation:ripple 2s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes ripple{0%{transform:scale(.92);opacity:.75}100%{transform:scale(1.4);opacity:0}}
+.rec .cap{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 36% 28%,#EA8058 0%,#C9532B 42%,#A33E1C 78%,#8C3416 100%);
+  box-shadow:0 6px 0 #6B2710,0 12px 18px -4px rgba(0,0,0,.6),inset 0 2px 1px rgba(255,255,255,.32),inset 0 -4px 8px rgba(0,0,0,.22);
+  transition:transform .14s cubic-bezier(.3,.7,.4,1),box-shadow .14s cubic-bezier(.3,.7,.4,1),background .3s}
+.rec.down .cap{transform:translateY(5px);box-shadow:0 1px 0 #6B2710,0 3px 6px rgba(0,0,0,.5),inset 0 2px 1px rgba(255,255,255,.22),inset 0 -2px 6px rgba(0,0,0,.25)}
+.is-rec .rec .cap{background:radial-gradient(circle at 36% 28%,#FF9A6E 0%,#E8602F 42%,#BF4519 80%,#9E3713 100%);
+  box-shadow:0 6px 0 #6B2710,0 0 26px rgba(255,107,61,.55),0 12px 18px -4px rgba(0,0,0,.6),inset 0 2px 1px rgba(255,255,255,.4),inset 0 -4px 8px rgba(0,0,0,.2)}
+.glyph{width:28px;height:28px;border-radius:50%;background:#F8EDD4;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.3);
+  transition:width .28s cubic-bezier(.5,0,.2,1),height .28s cubic-bezier(.5,0,.2,1),border-radius .28s cubic-bezier(.5,0,.2,1)}
+.is-rec .glyph{width:24px;height:24px;border-radius:6px}
+.is-busy .glyph{width:10px;height:10px}
+.rec .ring{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);opacity:0;transition:opacity .2s;pointer-events:none}
+.rec .ring circle{fill:none;stroke:#F2B544;stroke-width:3;stroke-linecap:round;stroke-dasharray:70 270}
+.is-busy .rec .ring{opacity:1;animation:spinring .9s linear infinite}
+@keyframes spinring{to{transform:rotate(360deg)}}
+.rec:disabled{cursor:default}
+.rec-label{margin-top:16px;font-family:"DM Mono",monospace;font-size:11px;letter-spacing:3.5px;color:#E8A93B;font-weight:500;min-height:14px}
+.hint{text-align:center;color:#D9C4A0;opacity:.8;font-size:13.5px;line-height:1.4;margin:6px 0 0;min-height:19px;transition:opacity .2s}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(226,112,42,.2)}}
+@media (prefers-reduced-motion: reduce){.is-rec .rec::before,.is-rec .led{animation:none}}
+
+.compose{margin-top:16px;background:var(--paper);border:1.5px solid rgba(59,36,22,.35);border-radius:18px;padding:12px 12px 10px 14px;box-shadow:0 2px 0 rgba(59,36,22,.08)}
+.compose:focus-within{border-color:var(--brown)}
+.compose textarea{width:100%;border:0;background:transparent;resize:none;min-height:56px;outline:none;font-size:17px;line-height:1.4}
+.compose textarea::placeholder{color:#B39B7E}
 .compose .row{display:flex;gap:8px;justify-content:flex-end}
-.btn{padding:10px 16px;border-radius:999px;background:var(--brown);color:var(--cream);font-weight:700;font-size:15px}
-.btn.ghost{background:transparent;color:var(--brown);border:2px solid var(--brown)}
-.btn.orange{background:var(--orange);color:var(--paper)}
+.btn{padding:9px 16px;border-radius:999px;background:var(--brown);color:var(--cream);font-weight:700;font-size:14.5px}
+.btn.ghost{background:transparent;color:var(--brown);border:1.5px solid rgba(59,36,22,.4)}
+.btn.orange{background:var(--orange);color:var(--paper);box-shadow:0 2px 0 #A9501C}
 .btn:disabled{opacity:.4}
 
 h2{font-family:"DM Mono",monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:26px 0 10px;font-weight:500}
@@ -139,8 +182,9 @@ nav svg{width:24px;height:24px}
 .sheet .raw{font-size:13px;color:var(--muted);margin-top:8px;font-style:italic}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--cream);padding:11px 16px;border-radius:999px;font-size:14px;z-index:20;transition:.2s;display:flex;gap:12px;align-items:center;max-width:92vw}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,16px);opacity:0;pointer-events:none;background:rgba(42,25,15,.96);color:var(--cream);padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.35;z-index:20;transition:opacity .2s,transform .25s cubic-bezier(.3,1.3,.5,1);display:flex;gap:14px;align-items:center;width:max-content;max-width:min(420px,calc(100vw - 32px));box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{flex:none}
 .toast button{color:var(--mustard);font-weight:700}
 
 .gate{position:fixed;inset:0;z-index:30;background:var(--brown);color:var(--cream);display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
@@ -174,19 +218,70 @@ nav svg{width:24px;height:24px}
   <!-- RECORD -->
   <section class="view on" id="v-record">
     <div class="deck" id="deck">
-      <div class="cassette">
-        <div class="label">
-          <div class="top"><b>memo</b><span class="counter" id="counter">000</span></div>
-          <div class="window">
-            <div class="reel"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="5" fill="#2A190F"/><g fill="#2A190F"><rect x="16.5" y="2" width="3" height="8" rx="1"/><rect x="16.5" y="26" width="3" height="8" rx="1"/><rect x="2" y="16.5" width="8" height="3" rx="1"/><rect x="26" y="16.5" width="8" height="3" rx="1"/></g></svg></div>
-            <div class="tape"></div>
-            <div class="reel"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="5" fill="#2A190F"/><g fill="#2A190F"><rect x="16.5" y="2" width="3" height="8" rx="1"/><rect x="16.5" y="26" width="3" height="8" rx="1"/><rect x="2" y="16.5" width="8" height="3" rx="1"/><rect x="26" y="16.5" width="8" height="3" rx="1"/></g></svg></div>
-          </div>
-          <div class="lstripes"></div>
+      <div class="bay">
+        <svg id="cassette" viewBox="0 0 340 216" aria-hidden="true">
+          <defs>
+            <linearGradient id="shellG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5C3923"/><stop offset="1" stop-color="#3B2416"/></linearGradient>
+            <linearGradient id="labelG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF2DC"/><stop offset="1" stop-color="#F1E2C0"/></linearGradient>
+            <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>
+            <radialGradient id="packG" cx=".5" cy=".5" r=".5"><stop offset=".35" stop-color="#9A6440"/><stop offset=".85" stop-color="#7A4A2A"/><stop offset="1" stop-color="#4E2D18"/></radialGradient>
+            <clipPath id="winClip"><rect x="82" y="58" width="176" height="60" rx="30"/></clipPath>
+          </defs>
+          <rect x="2" y="2" width="336" height="212" rx="16" fill="url(#shellG)" stroke="#24150C" stroke-width="3"/>
+          <rect x="6" y="6" width="328" height="204" rx="13" fill="none" stroke="#fff" stroke-opacity=".07"/>
+          <g fill="#2A190F"><circle cx="11" cy="11" r="4"/><circle cx="329" cy="11" r="4"/><circle cx="13" cy="203" r="4"/><circle cx="327" cy="203" r="4"/></g>
+          <g stroke="#6E4A33" stroke-width="1.2"><path d="M9 11h4M11 9v4"/><path d="M327 11h4M329 9v4"/><path d="M11 203h4M13 201v4"/><path d="M325 203h4M327 201v4"/></g>
+          <rect x="18" y="16" width="304" height="142" rx="9" fill="url(#labelG)"/>
+          <rect x="18" y="16" width="304" height="142" rx="9" fill="none" stroke="#000" stroke-opacity=".08"/>
+          <rect x="18" y="124" width="304" height="11" fill="#E8A93B"/>
+          <rect x="18" y="135" width="304" height="11" fill="#E2702A"/>
+          <path d="M18 146h304v3a9 9 0 0 1-9 9H27a9 9 0 0 1-9-9z" fill="#B6461F"/>
+          <text x="32" y="47" class="cs-title">memo</text>
+          <path d="M112 44H282" stroke="#C9B48C" stroke-width="1"/>
+          <text id="csSub" x="282" y="40" text-anchor="end" class="cs-sub">things worth keeping</text>
+          <rect x="292" y="26" width="20" height="22" rx="4" fill="#3B2416"/>
+          <text id="csSide" x="302" y="42" text-anchor="middle" class="cs-side">A</text>
+          <rect x="76" y="52" width="188" height="72" rx="36" fill="#2A190F"/>
+          <rect x="82" y="58" width="176" height="60" rx="30" fill="#1A0F08"/>
+          <g clip-path="url(#winClip)">
+            <g id="reelL"><circle id="packL" cx="0" cy="0" r="30" fill="url(#packG)"/><path id="markL" d="M0 0" stroke="#2E1A0E" stroke-opacity=".35" stroke-width="1.5"/></g>
+            <g id="reelR"><circle id="packR" cx="0" cy="0" r="20" fill="url(#packG)"/><path id="markR" d="M0 0" stroke="#2E1A0E" stroke-opacity=".35" stroke-width="1.5"/></g>
+            <g id="hubL"></g><g id="hubR"></g>
+            <rect x="160" y="78" width="20" height="20" rx="3" fill="none" stroke="#6E4A33" stroke-opacity=".5"/>
+          </g>
+          <rect x="82" y="58" width="176" height="60" rx="30" fill="url(#glassG)" pointer-events="none"/>
+          <path d="M84 214 L99 178 Q102 171 109 171 H231 Q238 171 241 178 L256 214" fill="#2A190F"/>
+          <g fill="#140B06"><circle cx="122" cy="196" r="6"/><circle cx="218" cy="196" r="6"/><rect x="157" y="186" width="26" height="14" rx="3"/></g>
+          <g fill="#3B2416"><circle cx="104" cy="203" r="3"/><circle cx="236" cy="203" r="3"/></g>
+        </svg>
+      </div>
+
+      <div class="panel">
+        <div class="vu">
+          <svg id="vu" viewBox="0 0 140 70" aria-hidden="true">
+            <g id="vuTicks"></g>
+            <text x="70" y="52" text-anchor="middle" font-family="DM Mono, monospace" font-size="10" letter-spacing="2" fill="#3B2416">VU</text>
+            <text x="16" y="62" font-family="DM Mono, monospace" font-size="7" fill="#8A6A52">−20</text>
+            <text x="116" y="62" font-family="DM Mono, monospace" font-size="7" fill="#B6461F">+3</text>
+            <g id="needle"><line x1="70" y1="84" x2="70" y2="16" stroke="#2A190F" stroke-width="1.6" stroke-linecap="round"/></g>
+            <circle cx="70" cy="84" r="20" fill="#3B2416"/>
+          </svg>
+        </div>
+        <div class="readout">
+          <div class="ledrow"><span class="led"></span><span id="ledLabel">STANDBY</span></div>
+          <div class="counter" id="counter"></div>
+          <div class="cnt-label" id="cntLabel">MEMOS</div>
         </div>
       </div>
-      <button class="recbtn" id="recBtn" aria-label="Record"><span class="dot"></span><span id="recLabel">REC</span></button>
-      <p class="hint" id="recHint">Tap, say the thing, tap again. Memo files it.</p>
+
+      <div class="transport">
+        <button class="rec" id="recBtn" aria-label="Record">
+          <svg class="ring" viewBox="0 0 110 110"><circle cx="55" cy="55" r="52"/></svg>
+          <span class="cap"><span class="glyph"></span></span>
+        </button>
+        <div class="rec-label" id="recLabel">REC</div>
+        <p class="hint" id="recHint">Tap, say the thing, tap again.</p>
+      </div>
     </div>
 
     <div class="compose">
@@ -310,7 +405,7 @@ $("#passIn").addEventListener("keydown", e => { if (e.key === "Enter") $("#passG
 // ---------- toast ----------
 let toastT;
 function toast(msg, actLabel, act){
-  $("#toastMsg").textContent = msg;
+  $("#toastMsg").textContent = msg.length > 140 ? msg.slice(0, 137) + "…" : msg;
   const b = $("#toastAct"); b.textContent = actLabel || ""; b.style.display = actLabel ? "" : "none";
   b.onclick = () => { act && act(); $("#toast").classList.remove("on"); };
   $("#toast").classList.add("on"); clearTimeout(toastT);
@@ -351,8 +446,9 @@ function card(m){
 // ---------- render ----------
 function render(){
   const list = all();
-  $("#counter").textContent = String(list.length).padStart(3,"0");
+  deck.setCount(list.length);
   $("#sideLabel").textContent = list.length > 90 ? "Side B" : "Side A";
+  $("#csSide").textContent = list.length > 90 ? "B" : "A";
   $("#recent").innerHTML = list.length ? list.slice(0,5).map(card).join("") : `<div class="empty">Nothing on tape yet. Hit REC and say something you don't want to forget.</div>`;
   renderLib();
   const topics = [...new Set(memos.map(m=>m.topic).filter(Boolean))].sort();
@@ -393,11 +489,11 @@ async function refresh(){
   catch(e){ if (e.message !== "auth") console.warn(e); }
 }
 
-async function saveMemo(text){
+async function saveMemo(text, quiet){
   text = text.trim(); if (!text) return;
   const p = { id: (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random()), raw: text, text, createdAt: new Date().toISOString() };
   pending.push(p); persist(); render();
-  await sendPending(p, true);
+  return sendPending(p, !quiet);
 }
 async function sendPending(p, announce){
   const idx = () => pending.findIndex(x => x.id === p.id);
@@ -406,6 +502,8 @@ async function sendPending(p, announce){
     const { memo } = await api("add", { id: p.id, text: p.raw, createdAt: p.createdAt });
     const i = idx(); if (i >= 0) pending.splice(i, 1); if (!memos.some(x => x.id === memo.id)) memos.push(memo); persist(); render();
     if (announce) toast(`Filed under ${memo.topic}`, "Undo", () => removeMemo(memo.id, true));
+    else toast("Saved to tape.", "Undo", () => removeMemo(memo.id, true));
+    return memo;
   } catch(e) {
     p.filing = false; render();
     if (announce && e.message !== "auth") toast("Saved on this phone. I'll sync it when you're back online.");
@@ -463,7 +561,7 @@ function makeRecorder(target, onState, onFinish){
 }
 
 // Cloud recorder: records real audio and has the server transcribe it. Works in Safari AND the home-screen app.
-function makeCloudRecorder(target, onState, onFinish){
+function makeCloudRecorder(target, onState, onFinish, hooks = {}){
   let mr = null, stream = null, chunks = [], on = false, timer = null;
   const pickMime = () => {
     if (!window.MediaRecorder) return null;
@@ -477,10 +575,12 @@ function makeCloudRecorder(target, onState, onFinish){
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
     catch(e){ toast("Mic is blocked. Allow it in Settings › Safari › Microphone (or Settings › Memo)."); return true; }
     chunks = [];
+    hooks.stream && hooks.stream(stream);
     mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
     mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     mr.onstop = async () => {
       stream.getTracks().forEach(t => t.stop());
+      hooks.stream && hooks.stream(null);
       const blob = new Blob(chunks, { type: mr.mimeType || mime || "audio/mp4" });
       onState("busy");
       try {
@@ -491,7 +591,7 @@ function makeCloudRecorder(target, onState, onFinish){
         if (text) onFinish && onFinish();
       } catch(e) {
         onState(false);
-        if (e.message !== "auth") toast("Couldn't transcribe (" + e.message + "). Use the keyboard mic for now.");
+        if (e.message !== "auth") toast("Couldn't transcribe: " + e.message);
       }
     };
     mr.start(1000); on = true; onState(true);
@@ -503,8 +603,8 @@ function makeCloudRecorder(target, onState, onFinish){
 }
 
 // Picks the best available engine each time you tap.
-function makeVoice(target, onState, onFinish){
-  const cloud = makeCloudRecorder(target, onState, onFinish);
+function makeVoice(target, onState, onFinish, hooks){
+  const cloud = makeCloudRecorder(target, onState, onFinish, hooks);
   const local = makeRecorder(target, onState, onFinish);
   let active = null;
   return { async toggle(){
@@ -514,17 +614,140 @@ function makeVoice(target, onState, onFinish){
   }};
 }
 
+// ---------- tape deck engine ----------
+// Physics-ish: tape moves at constant speed, so the reel with less tape spins faster.
+// Tape is conserved between reels; the VU needle has real ballistics (fast attack, slow release).
+const deck = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const HUB = 15, MAX = 40, AREA = MAX * MAX + HUB * HUB, L = [128, 88], R = [212, 88];
+  const el = (id) => document.getElementById(id);
+  const root = el("deck"), cass = el("cassette");
+
+  // build hubs (cream ring with six teeth around a dark spindle hole)
+  function buildHub(g){
+    const add = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); g.appendChild(n); return n; };
+    add("circle", { r: HUB, fill: "#F6EAD0" });
+    add("circle", { r: HUB - .8, fill: "none", stroke: "#D8C29A", "stroke-width": 1 });
+    add("circle", { r: 9, fill: "#150B06" });
+    for (let i = 0; i < 6; i++) add("rect", { x: -1.7, y: -9, width: 3.4, height: 4.2, rx: .8, fill: "#F6EAD0", transform: `rotate(${i * 60})` });
+    for (let i = 0; i < 3; i++) add("circle", { cx: 0, cy: -12, r: 1.3, fill: "#C9B48C", transform: `rotate(${i * 120 + 30})` });
+  }
+  buildHub(el("hubL")); buildHub(el("hubR"));
+
+  // VU scale
+  (() => {
+    const g = el("vuTicks"), cx = 70, cy = 84;
+    const tick = (a, r1, r2, color, w) => { const t = (a - 90) * Math.PI / 180; const l = document.createElementNS(NS, "line");
+      l.setAttribute("x1", cx + r1 * Math.cos(t)); l.setAttribute("y1", cy + r1 * Math.sin(t));
+      l.setAttribute("x2", cx + r2 * Math.cos(t)); l.setAttribute("y2", cy + r2 * Math.sin(t));
+      l.setAttribute("stroke", color); l.setAttribute("stroke-width", w); l.setAttribute("stroke-linecap", "round"); g.appendChild(l); };
+    const arc = document.createElementNS(NS, "path"); // red zone arc
+    const a1 = (24 - 90) * Math.PI / 180, a2 = (46 - 90) * Math.PI / 180, r = 64;
+    arc.setAttribute("d", `M${cx + r * Math.cos(a1)} ${cy + r * Math.sin(a1)} A${r} ${r} 0 0 1 ${cx + r * Math.cos(a2)} ${cy + r * Math.sin(a2)}`);
+    arc.setAttribute("stroke", "#C8482A"); arc.setAttribute("stroke-width", 4); arc.setAttribute("fill", "none"); g.appendChild(arc);
+    for (let i = 0; i <= 12; i++) { const a = -46 + i * (92 / 12); const red = a > 22; tick(a, i % 3 ? 60 : 57, 66, red ? "#C8482A" : "#3B2416", i % 3 ? 1 : 1.6); }
+  })();
+
+  // rolling counter (3 digits)
+  const counter = el("counter"), strips = [];
+  for (let i = 0; i < 3; i++) {
+    const d = document.createElement("div"); d.className = "digit";
+    const s = document.createElement("div"); s.className = "strip";
+    s.innerHTML = Array.from({ length: 10 }, (_, n) => `<span>${n}</span>`).join("");
+    d.appendChild(s); counter.appendChild(d); strips.push(s);
+  }
+  function showNumber(n){ String(Math.max(0, Math.min(999, n))).padStart(3, "0").split("").forEach((c, i) => strips[i].style.transform = `translateY(${-c * 30}px)`); }
+
+  const S = { mode: "idle", speed: 0, target: 0, angL: 0, angR: 0, base: .3, offset: 0, needle: 0, level: 0, count: 0, t0: 0, sim: 0 };
+  let analyser = null, buf = null, ctx = null, srcNode = null, secTimer = null;
+
+  function prime(){ // must run inside the tap so iOS lets audio start
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); } catch {}
+  }
+  function attachStream(stream){
+    try { if (!ctx) return; srcNode = ctx.createMediaStreamSource(stream); analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
+      buf = new Float32Array(analyser.fftSize); srcNode.connect(analyser); } catch { analyser = null; }
+  }
+  function detachStream(){ try { srcNode && srcNode.disconnect(); } catch {} srcNode = null; analyser = null; }
+
+  const label = el("recLabel"), hint = el("recHint"), btn = el("recBtn"), led = el("ledLabel"), cnt = el("cntLabel");
+  function setMode(m, text){
+    S.mode = m;
+    root.classList.toggle("is-rec", m === "rec");
+    root.classList.toggle("is-busy", m === "busy" || m === "filing");
+    btn.disabled = m === "busy" || m === "filing";
+    btn.setAttribute("aria-label", m === "rec" ? "Stop recording" : "Record");
+    clearInterval(secTimer);
+    if (m === "rec") {
+      S.target = 1; S.t0 = Date.now(); showNumber(0); cnt.textContent = "SECONDS"; led.textContent = "REC";
+      label.textContent = "STOP"; hint.textContent = "Listening… tap to stop";
+      secTimer = setInterval(() => showNumber(Math.floor((Date.now() - S.t0) / 1000)), 250);
+    } else if (m === "busy") {
+      S.target = -7; led.textContent = "REWIND"; label.textContent = "TRANSCRIBING"; hint.textContent = "Turning your voice into words…";
+    } else if (m === "filing") {
+      S.target = 0; led.textContent = "FILING"; label.textContent = "FILING"; hint.textContent = "Finding the right shelf…";
+    } else {
+      S.target = 0; led.textContent = "STANDBY"; cnt.textContent = "MEMOS"; label.textContent = "REC";
+      hint.textContent = text || "Tap, say the thing, tap again."; showNumber(S.count);
+    }
+  }
+  function setCount(n){ S.count = n; S.base = .08 + ((n % 90) / 90) * .84; if (S.mode === "idle") showNumber(n); }
+  function thunk(){ cass.classList.remove("thunk"); void cass.getBoundingClientRect(); cass.classList.add("thunk"); }
+
+  const packL = el("packL"), packR = el("packR"), hubL = el("hubL"), hubR = el("hubR"), reelL = el("reelL"), reelR = el("reelR"),
+        markL = el("markL"), markR = el("markR"), needle = el("needle");
+  let last = performance.now();
+  function frame(t){
+    const dt = Math.min(.05, (t - last) / 1000); last = t;
+    // inertia: motors take a moment to spin up / wind down
+    S.speed += (S.target - S.speed) * Math.min(1, dt * (Math.abs(S.target) > 2 ? 2.2 : 3.2));
+    // tape position: recording winds forward, rewind brings it back to where this memo started
+    if (S.mode === "rec") S.offset = Math.min(.12, S.offset + dt * .0035);
+    else S.offset += (0 - S.offset) * Math.min(1, dt * (S.mode === "busy" ? .9 : 3));
+    const p = Math.max(0, Math.min(1, S.base + S.offset));
+    const rR = Math.sqrt(HUB * HUB + p * (MAX * MAX - HUB * HUB)), rL = Math.sqrt(AREA - rR * rR);
+    const v = S.speed * 46; // tape speed (units/s)
+    S.angL += (v / rL) * dt * 57.2958; S.angR += (v / rR) * dt * 57.2958;
+    packL.setAttribute("r", rL.toFixed(2)); packR.setAttribute("r", rR.toFixed(2));
+    markL.setAttribute("d", `M0 ${-HUB}V${-rL + 1.5}M0 ${HUB}V${rL - 1.5}`); markR.setAttribute("d", `M0 ${-HUB}V${-rR + 1.5}M0 ${HUB}V${rR - 1.5}`);
+    reelL.setAttribute("transform", `translate(${L[0]} ${L[1]}) rotate(${S.angL % 360})`);
+    reelR.setAttribute("transform", `translate(${R[0]} ${R[1]}) rotate(${S.angR % 360})`);
+    hubL.setAttribute("transform", `translate(${L[0]} ${L[1]}) rotate(${S.angL % 360})`);
+    hubR.setAttribute("transform", `translate(${R[0]} ${R[1]}) rotate(${S.angR % 360})`);
+
+    // VU level: real mic level when we have the stream, a natural-looking wobble otherwise
+    let target = 0;
+    if (S.mode === "rec") {
+      if (analyser) {
+        analyser.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        const db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-7); target = Math.max(0, Math.min(1.05, (db + 52) / 40));
+      } else { S.sim += dt; target = .32 + .22 * Math.sin(S.sim * 7.3) * Math.sin(S.sim * 2.1) + .12 * Math.sin(S.sim * 17); }
+    } else if (S.mode === "busy") target = .06;
+    S.needle += (target - S.needle) * Math.min(1, dt * (target > S.needle ? 14 : 4.5));
+    needle.setAttribute("transform", `rotate(${(-46 + S.needle * 92).toFixed(2)} 70 84)`);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // tactile press on touch devices (iOS doesn't keep :active reliably)
+  btn.addEventListener("pointerdown", () => btn.classList.add("down"));
+  ["pointerup", "pointerleave", "pointercancel"].forEach(e => btn.addEventListener(e, () => btn.classList.remove("down")));
+
+  return { setMode, setCount, prime, attachStream, detachStream, thunk };
+})();
+
 const mainRec = makeVoice($("#draft"),
-  (st) => {
-    const isOn = st === true, busy = st === "busy";
-    $("#deck").classList.toggle("recording", isOn || busy);
-    $("#recLabel").textContent = isOn ? "STOP" : busy ? "…" : "REC";
-    $("#recBtn").disabled = busy;
-    $("#recHint").textContent = isOn ? "Listening… tap STOP when you're done." : busy ? "Transcribing…" : "Tap, say the thing, tap again. Memo files it.";
+  (st) => deck.setMode(st === true ? "rec" : st === "busy" ? "busy" : "idle"),
+  async () => {
+    const t = $("#draft").value; if (!t.trim()) return;
+    $("#draft").value = ""; deck.setMode("filing");
+    const memo = await saveMemo(t, true);
+    deck.thunk();
+    deck.setMode("idle", memo ? `Filed under ${memo.topic}.` : "Saved. It'll sync when you're back online.");
   },
-  () => { const t = $("#draft").value; if (t.trim()) { $("#draft").value = ""; saveMemo(t); } }
+  { stream: (s) => s ? deck.attachStream(s) : deck.detachStream() }
 );
-$("#recBtn").onclick = () => { if (navigator.vibrate) navigator.vibrate(15); mainRec.toggle(); };
+$("#recBtn").onclick = () => { deck.prime(); mainRec.toggle(); };
 $("#saveBtn").onclick = () => { const t = $("#draft").value; $("#draft").value = ""; saveMemo(t); };
 $("#clearBtn").onclick = () => { $("#draft").value = ""; };
 

@@ -3,7 +3,7 @@
 //   ANTHROPIC_API_KEY  - your Claude API key
 //   MEMO_PASSCODE      - any passcode you pick; the app asks for it once per device
 //   MEMO_MODEL_FAST    - optional, model for filing memos (default claude-haiku-5-5)
-//   GEMINI_API_KEY     - optional, voice transcription via Gemini (used if OPENAI_API_KEY is not set)
+//   GEMINI_API_KEY     - optional, voice transcription via Gemini (used if MEMO_OPENAI_KEY is not set)
 //   MEMO_MODEL_SMART   - optional, model for answering questions (default claude-sonnet-5-5)
 import { getStore } from "@netlify/blobs";
 
@@ -14,6 +14,18 @@ const KEY = "all";
 const FAST = process.env.MEMO_MODEL_FAST || "claude-haiku-5-5";
 const SMART = process.env.MEMO_MODEL_SMART || "claude-sonnet-5-5";
 const TYPES = ["idea", "todo", "reminder", "recommendation", "fact", "person", "quote", "other"];
+
+// Turns a provider error response into one readable sentence.
+async function providerError(name, r) {
+  const raw = await r.text();
+  let msg = raw;
+  try { const d = JSON.parse(raw); msg = d.error?.message || d.message || raw; } catch {}
+  msg = String(msg).replace(/\s+/g, " ").trim();
+  if (r.status === 401 || r.status === 403) msg = "the API key was rejected — check it in Netlify";
+  else if (r.status === 402 || /credit|billing|quota/i.test(msg)) msg = "out of credits — top up billing";
+  else if (r.status === 429) msg = "too many requests, try again in a moment";
+  return new Error(`${name}: ${msg.slice(0, 120)}`);
+}
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json" } });
@@ -31,7 +43,7 @@ async function claude(model, system, user, maxTokens = 800) {
     },
     body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] }),
   });
-  if (!r.ok) throw new Error(`Claude ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  if (!r.ok) throw await providerError("Claude", r);
   const d = await r.json();
   return d.content.filter((b) => b.type === "text").map((b) => b.text).join("");
 }
@@ -124,7 +136,7 @@ async function geminiTranscribe(bytes, mime) {
       generationConfig: { temperature: 0 },
     }),
   });
-  if (!r.ok) throw new Error(`Gemini ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) throw await providerError("Gemini", r);
   const d = await r.json();
   return (d.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
 }
@@ -160,7 +172,7 @@ export default async (req) => {
           headers: { authorization: `Bearer ${OPENAI_KEY}` },
           body: form,
         });
-        if (!r.ok) throw new Error(`Transcription ${r.status}: ${(await r.text()).slice(0, 200)}`);
+        if (!r.ok) throw await providerError("OpenAI", r);
         const d = await r.json();
         return json({ text: String(d.text || "").trim() });
       }

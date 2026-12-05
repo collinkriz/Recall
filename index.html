@@ -25,7 +25,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;font-size:16px}
 body{min-height:100dvh;padding-bottom:calc(84px + var(--safe-b))}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 input,textarea,select{font:inherit;color:var(--ink)}
 .mono{font-family:"DM Mono",ui-monospace,monospace}
 
@@ -102,6 +102,10 @@ main{padding:18px;max-width:640px;margin:0 auto}
 .btn.ghost{background:transparent;color:var(--brown);border:1.5px solid rgba(59,36,22,.4)}
 .btn.orange{background:var(--orange);color:var(--paper);box-shadow:0 2px 0 #A9501C}
 .btn:disabled{opacity:.4}
+.org{display:flex;align-items:center;gap:8px;margin:12px 2px 0;font-size:13px;color:var(--muted)}
+.org .spark{color:var(--orange)}
+.org button{margin-left:auto;font-family:"DM Mono",monospace;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--brown);border:1.5px solid rgba(59,36,22,.3);border-radius:999px;padding:6px 10px;flex:none}
+.org button:disabled{opacity:.5}
 /* ---------- review card (replaces the deck after a memo is filed) ---------- */
 .deck .main{transition:transform .5s cubic-bezier(.6,0,.2,1),opacity .35s ease;transform-origin:50% 0}
 .deck.reviewing .main{transform:translateY(-36px) scale(.94);opacity:0;pointer-events:none}
@@ -125,7 +129,7 @@ main{padding:18px;max-width:640px;margin:0 auto}
 .review.editing .rv-text{display:none}
 .review.editing .rv-edit{display:block;width:100%;min-height:130px;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(59,36,22,.35);background:#fff8ea;font-size:16.5px;line-height:1.4;outline:none;resize:none}
 .review.editing .rv-editrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.rv-editrow input{min-width:0;padding:9px 10px;border-radius:10px;border:1.5px solid rgba(59,36,22,.35);background:#fff8ea;font-size:15px;outline:none}
+.rv-editrow input{min-width:0;padding:9px 10px;border-radius:10px;border:1.5px solid rgba(59,36,22,.35);background:#fff8ea;font-size:16px;outline:none}
 .rv-edit:focus,.rv-editrow input:focus{border-color:var(--brown)}
 .rv-meta{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 4px}
 .review.editing .rv-meta{display:none}
@@ -218,7 +222,8 @@ nav svg{width:24px;height:24px}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--cream);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--safe-b));max-height:88dvh;overflow:auto;transform:translateY(105%);transition:transform .22s ease}
 .sheet.on{transform:none;visibility:visible}
 .sheet:not(.on){visibility:hidden;transition:transform .22s ease, visibility 0s .22s}
-.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--muted);margin:0 auto 12px;opacity:.5}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--muted);margin:-6px auto 10px;opacity:.5;box-sizing:content-box;padding:8px 40px;background-clip:content-box}
+.sheet.dragging{transition:none}
 .sheet label{display:block;font-family:"DM Mono",monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 .sheet textarea,.sheet input,.sheet select{width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--brown);background:var(--paper);font-size:16px;outline:none}
 .sheet textarea{min-height:110px;resize:vertical;line-height:1.4}
@@ -343,6 +348,7 @@ nav svg{width:24px;height:24px}
       <button data-g="type">Type</button>
       <button data-g="upcoming">Upcoming</button>
     </div>
+    <div class="org" id="org"><span class="spark">✦</span><span id="orgText">Auto-organizes as you add memos</span><button id="orgBtn">Reorganize</button></div>
     <div id="lib"></div>
   </section>
 
@@ -426,7 +432,8 @@ let pending = ls.get("memo.pending", []);   // memos waiting to reach the server
 let groupBy = ls.get("memo.groupBy", "topic");
 let history = [];
 let editing = null;
-let cloudVoice = ls.get("memo.cloudVoice", false); // true when the server has a transcription key
+let cloudVoice = ls.get("memo.cloudVoice", false);
+let organized = ls.get("memo.organized", null); // true when the server has a transcription key
 
 // ---------- api ----------
 async function api(action, payload = {}) {
@@ -532,7 +539,11 @@ function renderLib(){
 async function refresh(){
   render();
   try { const p = await api("ping"); cloudVoice = !!p.transcribe; ls.set("memo.cloudVoice", cloudVoice); } catch(e){ if (e.message === "auth") return; }
-  try { const d = await api("list"); memos = d.memos; persist(); render(); flush(); }
+  try {
+    const d = await api("list"); memos = d.memos;
+    if (d.organized) noteOrganized(d.organized);
+    persist(); render(); flush();
+  }
   catch(e){ if (e.message !== "auth") console.warn(e); }
 }
 
@@ -546,7 +557,8 @@ async function sendPending(p, announce){
   const idx = () => pending.findIndex(x => x.id === p.id);
   p.filing = true;
   try {
-    const { memo } = await api("add", { id: p.id, text: p.raw, createdAt: p.createdAt });
+    const d = await api("add", { id: p.id, text: p.raw, createdAt: p.createdAt }), memo = d.memo;
+    if (d.reorgDue) triggerReorg(false);
     const i = idx(); if (i >= 0) pending.splice(i, 1); if (!memos.some(x => x.id === memo.id)) memos.push(memo); persist(); render();
     if (announce) toast(`Filed under ${memo.topic}`, "Undo", () => removeMemo(memo.id, true));
     return memo;
@@ -560,11 +572,18 @@ async function flush(){ if (flushing) return; flushing = true; for (const p of [
 window.addEventListener("online", flush);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 
-async function removeMemo(id, quiet){
+async function removeMemo(id, quiet, msg = "Erased."){
   const pi = pending.findIndex(p => p.id === id);
   if (pi >= 0) { pending.splice(pi,1); persist(); render(); return; }
+  const gone = memos.find(m => m.id === id);
   const old = memos; memos = memos.filter(m => m.id !== id); persist(); render();
-  try { await api("delete", {id}); if (!quiet) toast("Erased."); }
+  try {
+    await api("delete", {id});
+    if (!quiet && gone) toast(msg, "Undo", async () => {
+      try { const { memo } = await api("restore", { memo: gone }); if (!memos.some(m => m.id === memo.id)) memos.push(memo); persist(); render(); toast("Restored."); }
+      catch(e){ toast("Couldn't restore: " + e.message); }
+    });
+  }
   catch(e){ memos = old; persist(); render(); toast("Couldn't delete: " + e.message); }
 }
 
@@ -628,6 +647,13 @@ function makeCloudRecorder(target, onState, onFinish, hooks = {}){
       stream.getTracks().forEach(t => t.stop());
       hooks.stream && hooks.stream(null);
       const blob = new Blob(chunks, { type: mr.mimeType || mime || "audio/mp4" });
+      run(blob);
+    };
+    mr.start(1000); on = true; onState(true);
+    timer = setTimeout(stop, 5 * 60 * 1000); // auto-stop at 5 minutes
+    return true;
+  }
+  async function run(blob){
       onState("busy");
       try {
         const { text } = await api("transcribe", { audio: await toB64(blob), mime: blob.type });
@@ -637,12 +663,8 @@ function makeCloudRecorder(target, onState, onFinish, hooks = {}){
         if (text) onFinish && onFinish();
       } catch(e) {
         onState(false);
-        if (e.message !== "auth") toast("Couldn't transcribe: " + e.message);
+        if (e.message !== "auth") toast("Couldn't transcribe: " + e.message, "Retry", () => run(blob));
       }
-    };
-    mr.start(1000); on = true; onState(true);
-    timer = setTimeout(stop, 5 * 60 * 1000); // auto-stop at 5 minutes
-    return true;
   }
   function stop(){ if (!on) return; on = false; clearTimeout(timer); try { mr.stop(); } catch {} }
   return { async toggle(){ if (on) stop(); else if (!(await start())) return false; return true; }, get on(){ return on; } };
@@ -763,7 +785,11 @@ const mainRec = makeVoice($("#draft"),
 );
 $("#recBtn").onclick = () => mainRec.toggle();
 // typing sheet (keyboard button)
-function openType(){ $("#scrim").classList.add("on"); $("#typeSheet").classList.add("on"); $("#draft").focus(); }
+function openType(){
+  $("#scrim").classList.add("on"); $("#typeSheet").classList.add("on");
+  const ta = $("#draft"); ta.focus(); // must happen inside the tap so the keyboard opens
+  setTimeout(() => { try { const n = ta.value.length; ta.setSelectionRange(n, n); } catch {} }, 280); // re-seat the caret after the slide-in
+}
 function closeType(){ $("#typeSheet").classList.remove("on"); $("#scrim").classList.remove("on"); $("#draft").blur(); }
 $("#typeBtn").onclick = openType;
 $("#saveBtn").onclick = async () => {
@@ -834,7 +860,7 @@ $("#rvSave").onclick = async () => {
   }
   closeReview("fly");
 };
-$("#rvDiscard").onclick = () => { const m = reviewing; if (!m) return; closeReview("toss"); removeMemo(m.id, true); toast("Tossed."); };
+$("#rvDiscard").onclick = () => { const m = reviewing; if (!m) return; closeReview("toss"); removeMemo(m.id, false, "Tossed."); };
 $("#clearBtn").onclick = () => { $("#draft").value = ""; closeType(); };
 
 // ---------- tabs ----------
@@ -862,7 +888,7 @@ function openSheet(id){
   $("#eDone").textContent = m.done ? "Mark not done" : "Mark done";
   $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
 }
-function closeSheet(){ $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); editing = null; }
+function closeSheet(){ $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); editing = null; if (document.activeElement) document.activeElement.blur(); }
 $("#scrim").onclick = () => { closeSheet(); closeType(); };
 async function patch(p, msg){
   const m = editing; if (!m) return;
@@ -912,7 +938,62 @@ fetch("/version.json", { cache: "no-store" }).then(r => r.json()).then(v => {
     " · " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) + " · " + v.commit;
 }).catch(() => { $("#ver").textContent = ""; });
 
+// ---------- swipe a sheet down to close it ----------
+function swipeToClose(sheet, close){
+  let y0 = null, dy = 0, t0 = 0;
+  sheet.addEventListener("touchstart", (e) => {
+    if (e.target.closest("textarea, input, select, button") || sheet.scrollTop > 0) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); sheet.classList.add("dragging");
+  }, { passive: true });
+  sheet.addEventListener("touchmove", (e) => {
+    if (y0 === null) return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    sheet.style.transform = `translateY(${dy}px)`;
+  }, { passive: true });
+  const end = () => {
+    if (y0 === null) return;
+    sheet.classList.remove("dragging"); sheet.style.transform = "";
+    const fast = dy / Math.max(1, Date.now() - t0) > .5;
+    if (dy > 90 || (fast && dy > 30)) close();
+    y0 = null;
+  };
+  sheet.addEventListener("touchend", end); sheet.addEventListener("touchcancel", end);
+}
+swipeToClose($("#typeSheet"), closeType);
+swipeToClose($("#sheet"), closeSheet);
+
+// ---------- self-organizing ----------
+function ago(iso){
+  const s = Math.round((Date.now() - new Date(iso)) / 1000);
+  if (s < 60) return "just now"; if (s < 3600) return Math.round(s / 60) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " hr ago"; return Math.round(s / 86400) + " days ago";
+}
+function renderOrg(){
+  const t = $("#orgText"); if (!t) return;
+  t.textContent = organized && organized.lastRun ? `Reorganized ${ago(organized.lastRun)}` : "Auto-organizes as you add memos";
+}
+function noteOrganized(o){
+  const prev = organized && organized.lastRun;
+  organized = o; ls.set("memo.organized", o); renderOrg();
+  if (o.lastRun && prev && o.lastRun !== prev && o.changed) toast("Tidied up: " + o.summary);
+}
+let reorgWatch = [];
+async function triggerReorg(manual){
+  try {
+    await fetch("/api/reorg", { method: "POST", headers: { "x-memo-passcode": pass } });
+    if (manual) { $("#orgBtn").disabled = true; $("#orgText").textContent = "Rethinking your topics… (about 30 sec)"; }
+    reorgWatch.forEach(clearTimeout);
+    reorgWatch = [20000, 45000, 90000].map(ms => setTimeout(async () => {
+      try { const d = await api("list"); memos = d.memos; persist(); render(); if (d.organized) noteOrganized(d.organized); } catch {}
+      if (ms === 90000) $("#orgBtn").disabled = false;
+    }, ms));
+  } catch(e){ if (manual) toast("Couldn't start reorganizing: " + e.message); }
+}
+$("#orgBtn").onclick = () => triggerReorg(true);
+setInterval(renderOrg, 60000);
+
 // ---------- boot ----------
+renderOrg();
 render();
 if (!pass) showGate(); else refresh();
 })();

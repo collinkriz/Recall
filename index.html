@@ -102,6 +102,37 @@ main{padding:18px;max-width:640px;margin:0 auto}
 .btn.ghost{background:transparent;color:var(--brown);border:1.5px solid rgba(59,36,22,.4)}
 .btn.orange{background:var(--orange);color:var(--paper);box-shadow:0 2px 0 #A9501C}
 .btn:disabled{opacity:.4}
+/* ---------- review card (replaces the deck after a memo is filed) ---------- */
+.deck .main{transition:transform .5s cubic-bezier(.6,0,.2,1),opacity .35s ease;transform-origin:50% 0}
+.deck.reviewing .main{transform:translateY(-36px) scale(.94);opacity:0;pointer-events:none}
+.review{position:absolute;inset:12px;border-radius:18px;background:#FBF2DC;color:var(--ink);display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 18px 30px -14px rgba(0,0,0,.6),inset 0 0 0 1px rgba(59,36,22,.08);
+  opacity:0;transform:translateY(60px) rotate(-2deg) scale(.96);pointer-events:none;
+  transition:transform .6s cubic-bezier(.2,1.25,.35,1) .12s,opacity .25s ease .12s}
+.deck.reviewing .review{opacity:1;transform:none;pointer-events:auto}
+.review.fly{transition:transform .55s cubic-bezier(.55,0,.75,.2),opacity .5s ease;transform:translateY(68vh) scale(.18) rotate(4deg) !important;opacity:0 !important}
+.review.toss{transition:transform .45s cubic-bezier(.5,0,.75,0),opacity .4s;transform:translateX(115%) rotate(12deg) !important;opacity:0 !important}
+.rv-stripes{height:14px;flex:none;background:linear-gradient(var(--mustard) 0 33%,var(--orange) 33% 66%,var(--rust) 66%)}
+.rv-head{display:flex;align-items:center;gap:10px;padding:16px 18px 0}
+.rv-kicker{font-family:"DM Mono",monospace;font-size:10.5px;letter-spacing:2.2px;color:var(--muted)}
+.rv-title{padding:8px 18px 0;font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.3px;min-height:30px}
+.rv-title .cursor{display:inline-block;width:2px;height:1em;background:var(--orange);margin-left:2px;vertical-align:-2px;animation:blinkc .8s steps(2) infinite}
+@keyframes blinkc{50%{opacity:0}}
+.rv-body{flex:1;min-height:0;overflow:auto;padding:10px 18px 0}
+.rv-text{font-size:17px;line-height:1.45;color:#4a3324;opacity:0;transform:translateY(6px);transition:opacity .4s ease .5s,transform .4s ease .5s}
+.deck.reviewing .rv-text{opacity:1;transform:none}
+.rv-edit,.rv-editrow{display:none}
+.review.editing .rv-text{display:none}
+.review.editing .rv-edit{display:block;width:100%;min-height:130px;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(59,36,22,.35);background:#fff8ea;font-size:16.5px;line-height:1.4;outline:none;resize:none}
+.review.editing .rv-editrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.rv-editrow input{min-width:0;padding:9px 10px;border-radius:10px;border:1.5px solid rgba(59,36,22,.35);background:#fff8ea;font-size:15px;outline:none}
+.rv-edit:focus,.rv-editrow input:focus{border-color:var(--brown)}
+.rv-meta{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 4px}
+.review.editing .rv-meta{display:none}
+.rv-actions{display:flex;align-items:center;gap:8px;padding:14px 14px 14px 10px;flex:none}
+.rv-discard{font-size:14px;color:var(--rust);font-weight:600;padding:9px 8px}
+#tabTapes.bump svg{animation:bump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{40%{transform:translateY(-6px) scale(1.25)}}
 /* deck always fits on screen: cassette shrinks on short phones */
 #v-record .deck{max-width:520px;margin:0 auto}
 #cassette{max-height:calc(100dvh - 470px);min-height:150px;margin:0 auto;width:auto;max-width:100%}
@@ -231,6 +262,7 @@ nav svg{width:24px;height:24px}
   <!-- RECORD -->
   <section class="view on" id="v-record">
     <div class="deck" id="deck">
+     <div class="main">
       <div class="bay">
         <svg id="cassette" viewBox="0 0 340 216" aria-hidden="true">
           <defs>
@@ -279,11 +311,27 @@ nav svg{width:24px;height:24px}
         <p class="hint" id="recHint">Tap, say the thing, tap again.</p>
       </div>
       <button class="fab" id="typeBtn" aria-label="Type a memo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M6 9.5h.01M9.3 9.5h.01M12.6 9.5h.01M15.9 9.5h.01M18 9.5h.01M6 12.5h.01M9.3 12.5h.01M12.6 12.5h.01M15.9 12.5h.01M18 12.5h.01M8 15.5h8"/></svg></button>
+     </div>
+     <div class="review" id="review" aria-live="polite">
+       <div class="rv-stripes"></div>
+       <div class="rv-head"><span class="rv-kicker" id="rvKicker">FILED UNDER</span><span class="chip topic" id="rvTopic"></span></div>
+       <div class="rv-title" id="rvTitle"></div>
+       <div class="rv-body">
+         <div class="rv-text" id="rvText"></div>
+         <textarea class="rv-edit" id="rvEditText"></textarea>
+         <div class="rv-editrow"><input id="rvEditTopic" list="topicList" placeholder="Topic"><input id="rvEditWhen" type="date"></div>
+         <div class="rv-meta" id="rvMeta"></div>
+       </div>
+       <div class="rv-actions">
+         <button class="rv-discard" id="rvDiscard">Discard</button>
+         <span style="flex:1"></span>
+         <button class="btn ghost" id="rvEdit">Edit</button>
+         <button class="btn orange" id="rvSave">Save</button>
+       </div>
+     </div>
     </div>
 
 
-    <h2>Just filed</h2>
-    <div id="recent"></div>
   </section>
 
   <!-- LIBRARY -->
@@ -320,7 +368,7 @@ nav svg{width:24px;height:24px}
 
 <nav>
   <button data-v="record" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>Record</button>
-  <button data-v="library"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v3H3zm0 5h18v3H3zm0 5h12v3H3z"/></svg>Tapes</button>
+  <button data-v="library" id="tabTapes"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v3H3zm0 5h18v3H3zm0 5h12v3H3z"/></svg>Tapes</button>
   <button data-v="ask"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16v12H8l-4 4z"/></svg>Ask</button>
 </nav>
 
@@ -449,7 +497,6 @@ function render(){
   const list = all();
   deck.setCount(list.length);
   $("#sideLabel").textContent = list.length > 90 ? "Side B" : "Side A";
-  $("#recent").innerHTML = list.length ? list.slice(0,5).map(card).join("") : `<div class="empty">Nothing on tape yet. Hit REC and say something you don't want to forget.</div>`;
   renderLib();
   const topics = [...new Set(memos.map(m=>m.topic).filter(Boolean))].sort();
   $("#topicList").innerHTML = topics.map(t=>`<option value="${esc(t)}">`).join("");
@@ -502,7 +549,6 @@ async function sendPending(p, announce){
     const { memo } = await api("add", { id: p.id, text: p.raw, createdAt: p.createdAt });
     const i = idx(); if (i >= 0) pending.splice(i, 1); if (!memos.some(x => x.id === memo.id)) memos.push(memo); persist(); render();
     if (announce) toast(`Filed under ${memo.topic}`, "Undo", () => removeMemo(memo.id, true));
-    else toast("Saved to tape.", "Undo", () => removeMemo(memo.id, true));
     return memo;
   } catch(e) {
     p.filing = false; render();
@@ -711,8 +757,8 @@ const mainRec = makeVoice($("#draft"),
     const t = $("#draft").value; if (!t.trim()) return;
     $("#draft").value = ""; deck.setMode("filing");
     const memo = await saveMemo(t, true);
-    deck.thunk();
-    deck.setMode("idle", memo ? `Filed under ${memo.topic}.` : "Saved. It'll sync when you're back online.");
+    deck.setMode("idle");
+    showReview(memo || pending[pending.length - 1]);
   }
 );
 $("#recBtn").onclick = () => mainRec.toggle();
@@ -720,7 +766,75 @@ $("#recBtn").onclick = () => mainRec.toggle();
 function openType(){ $("#scrim").classList.add("on"); $("#typeSheet").classList.add("on"); $("#draft").focus(); }
 function closeType(){ $("#typeSheet").classList.remove("on"); $("#scrim").classList.remove("on"); $("#draft").blur(); }
 $("#typeBtn").onclick = openType;
-$("#saveBtn").onclick = () => { const t = $("#draft").value; if (!t.trim()) return; $("#draft").value = ""; closeType(); saveMemo(t); };
+$("#saveBtn").onclick = async () => {
+  const t = $("#draft").value; if (!t.trim()) return;
+  $("#draft").value = ""; closeType(); go("record"); deck.setMode("filing");
+  const memo = await saveMemo(t, true);
+  deck.setMode("idle");
+  showReview(memo || pending[pending.length - 1]);
+};
+
+// ---------- review card ----------
+let reviewing = null, typeTimer = null;
+function showReview(m){
+  if (!m) return;
+  reviewing = m;
+  const rv = $("#review");
+  rv.classList.remove("fly", "toss", "editing");
+  const isPending = !m.topic;
+  $("#rvKicker").textContent = isPending ? "SAVED ON THIS PHONE" : "FILED UNDER";
+  $("#rvTopic").textContent = isPending ? "syncs when online" : m.topic;
+  $("#rvText").textContent = m.text || m.raw;
+  const chips = [];
+  if (m.when) chips.push(`<span class="chip when">${esc(whenLabel(m.when))}</span>`);
+  if (m.type) chips.push(`<span class="chip">${esc((TYPE_LABEL[m.type] || m.type).replace(/s$/, ""))}</span>`);
+  (m.tags || []).slice(0, 3).forEach(t => chips.push(`<span class="chip">#${esc(t)}</span>`));
+  $("#rvMeta").innerHTML = chips.join("");
+  $("#rvEdit").style.display = isPending ? "none" : "";
+  $("#rvSave").textContent = "Save";
+  // typewriter title
+  const title = m.title || "New memo"; let i = 0; clearInterval(typeTimer);
+  $("#rvTitle").innerHTML = `<span class="cursor"></span>`;
+  setTimeout(() => {
+    typeTimer = setInterval(() => {
+      i++; $("#rvTitle").innerHTML = esc(title.slice(0, i)) + `<span class="cursor"></span>`;
+      if (i >= title.length) { clearInterval(typeTimer); setTimeout(() => { if ($("#rvTitle .cursor")) $("#rvTitle .cursor").remove(); }, 900); }
+    }, 28);
+  }, 420);
+  $("#deck").classList.add("reviewing");
+}
+function closeReview(kind){
+  const rv = $("#review"), d = $("#deck");
+  clearInterval(typeTimer);
+  rv.classList.add(kind === "toss" ? "toss" : "fly");
+  setTimeout(() => {
+    d.classList.remove("reviewing");
+    rv.style.transition = "none"; rv.classList.remove("fly", "toss", "editing");
+    void rv.offsetWidth; rv.style.transition = "";
+    if (kind !== "toss") { const t = $("#tabTapes"); t.classList.remove("bump"); void t.offsetWidth; t.classList.add("bump"); }
+    deck.thunk();
+    reviewing = null;
+  }, kind === "toss" ? 380 : 480);
+}
+$("#rvEdit").onclick = () => {
+  const m = reviewing; if (!m) return;
+  const rv = $("#review");
+  if (rv.classList.contains("editing")) { rv.classList.remove("editing"); $("#rvEdit").textContent = "Edit"; return; }
+  $("#rvEditText").value = m.text || m.raw; $("#rvEditTopic").value = m.topic || ""; $("#rvEditWhen").value = m.when || "";
+  rv.classList.add("editing"); $("#rvEdit").textContent = "Cancel"; $("#rvEditText").focus();
+};
+$("#rvSave").onclick = async () => {
+  const m = reviewing; if (!m) return;
+  if ($("#review").classList.contains("editing") && !m.pending) {
+    const patch = { text: $("#rvEditText").value.trim() || m.text, topic: $("#rvEditTopic").value.trim() || m.topic, when: $("#rvEditWhen").value || null };
+    $("#rvSave").textContent = "Saving…";
+    try { const { memo } = await api("update", { id: m.id, patch }); memos = memos.map(x => x.id === memo.id ? memo : x); persist(); render(); }
+    catch(e){ $("#rvSave").textContent = "Save"; toast("Couldn't save edits: " + e.message); return; }
+    $("#rvEdit").textContent = "Edit";
+  }
+  closeReview("fly");
+};
+$("#rvDiscard").onclick = () => { const m = reviewing; if (!m) return; closeReview("toss"); removeMemo(m.id, true); toast("Tossed."); };
 $("#clearBtn").onclick = () => { $("#draft").value = ""; closeType(); };
 
 // ---------- tabs ----------

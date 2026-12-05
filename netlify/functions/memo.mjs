@@ -7,6 +7,9 @@
 //   MEMO_MODEL_SMART   - optional, model for answering questions (default claude-sonnet-5-5)
 import { getStore } from "@netlify/blobs";
 
+// Netlify's AI Gateway can inject its own OPENAI_API_KEY into functions, so Memo uses its own name for that key.
+const OPENAI_KEY = process.env.MEMO_OPENAI_KEY;
+
 const KEY = "all";
 const FAST = process.env.MEMO_MODEL_FAST || "claude-haiku-5-5";
 const SMART = process.env.MEMO_MODEL_SMART || "claude-sonnet-5-5";
@@ -138,23 +141,23 @@ export default async (req) => {
   try {
     switch (body.action) {
       case "ping":
-        return json({ ok: true, ai: !!process.env.ANTHROPIC_API_KEY, transcribe: !!(process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY) });
+        return json({ ok: true, ai: !!process.env.ANTHROPIC_API_KEY, transcribe: !!(OPENAI_KEY || process.env.GEMINI_API_KEY) });
 
       case "transcribe": {
-        if (!process.env.OPENAI_API_KEY && !process.env.GEMINI_API_KEY)
+        if (!OPENAI_KEY && !process.env.GEMINI_API_KEY)
           return json({ error: "No transcription key set (OPENAI_API_KEY or GEMINI_API_KEY)" }, 400);
         const mime = String(body.mime || "audio/mp4").split(";")[0];
         const ext = mime.includes("webm") ? "webm" : mime.includes("ogg") ? "ogg" : mime.includes("wav") ? "wav" : "mp4";
         const bytes = Buffer.from(String(body.audio || ""), "base64");
         if (bytes.length < 500) return json({ text: "" });
-        if (!process.env.OPENAI_API_KEY) return json({ text: await geminiTranscribe(bytes, mime) });
+        if (!OPENAI_KEY) return json({ text: await geminiTranscribe(bytes, mime) });
         const form = new FormData();
         form.append("file", new Blob([bytes], { type: mime }), `memo.${ext}`);
         form.append("model", process.env.MEMO_TRANSCRIBE_MODEL || "gpt-4o-mini-transcribe");
         form.append("response_format", "json");
         const r = await fetch("https://api.openai.com/v1/audio/transcriptions", {
           method: "POST",
-          headers: { authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+          headers: { authorization: `Bearer ${OPENAI_KEY}` },
           body: form,
         });
         if (!r.ok) throw new Error(`Transcription ${r.status}: ${(await r.text()).slice(0, 200)}`);
